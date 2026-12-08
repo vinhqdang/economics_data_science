@@ -2,11 +2,21 @@
 
 \paragraph{Model averaging and forecast combination}
 Since \citet{BatesGranger1969}, combining forecasts has been one of the most reliable ways to improve accuracy; \citet{Timmermann2006} and \citet{Wang2023review} review five decades.
-Frequentist model averaging chooses weights by minimising estimated risk---a Mallows criterion \citep{Hansen2007}, leave-one-out or $K$-fold cross-validation \citep{HansenRacine2012,ZhangLiu2023}, or forward validation for time series \citep{ZhangZhang2023}---and establishes asymptotic optimality: the chosen weights attain the lowest attainable risk.
-It now covers dependent data \citep{ZhangWanZou2013}, quantile losses \citep{LuSu2015}, general losses \citep{Yu2024unified}, time-varying weights \citep{Sun2021tvma}, covariate-dependent weights \citep{Gong2026moe}, covariate shift \citep{Zhang2026shift} and prediction intervals \citep{Qu2025intervals}.
-The forecast-combination puzzle, that equal weights frequently beat estimated weights, is attributed mainly to estimation error \citep{SmithWallis2009,Claeskens2016}; remedies shrink weights towards equal weights \citep{DieboldShin2019} or restrict them \citep{Zou2025weights}.
-With many series, weights are estimated series by series or learned from series features \citep[FFORMA,][]{MonteroManso2020}; \citet{AiolfiTimmermann2006} cluster \emph{forecasting models} by past performance.
-All of these treat each target series separately or impose one rule on all, and none groups the \emph{target units}.
+Three questions organise this literature, and Table~\ref{tab:gap} compares the main approaches along them.
+
+\emph{What chooses the weights?}
+Frequentist model averaging minimises an estimate of the risk of the combination: a Mallows criterion \citep{Hansen2007}, leave-one-out or $K$-fold cross-validation \citep{HansenRacine2012,ZhangLiu2023}, or forward validation for time series \citep{ZhangZhang2023}.
+The risk is usually squared error; quantile losses \citep{LuSu2015} and general losses \citep{Yu2024unified} bring the criterion closer to a decision cost, but still for one series at a time.
+
+\emph{How is heterogeneity across series handled?}
+Most methods estimate weights for each series separately, which is noisy with short histories: the forecast-combination puzzle is attributed mainly to this estimation error \citep{SmithWallis2009,Claeskens2016}.
+The remedies restrict the weights \citep{Zou2025weights}, shrink them towards equal weights \citep{DieboldShin2019}, let them vary over time \citep{Sun2021tvma} or with covariates \citep{Gong2026moe}, or learn a map from series features to weights \citep[FFORMA,][]{MonteroManso2020}.
+These remedies either use one target for every series or need features chosen in advance.
+\citet{AiolfiTimmermann2006} cluster the \emph{forecasting models} by past performance; no method clusters the \emph{target units} so that similar units share weights.
+
+\emph{What is guaranteed?}
+The central result is asymptotic optimality: the chosen weights attain the lowest risk in their class, now established for dependent data \citep{ZhangWanZou2013}, covariate shift \citep{Zhang2026shift} and prediction intervals \citep{Qu2025intervals}.
+These guarantees are per series or for a single pooled rule; none covers weights that are shared within estimated groups of units, or the recovery of such groups.
 
 \paragraph{Decision-focused learning}
 The loss that matters is the decision cost \citep{Granger1969}.
@@ -36,23 +46,22 @@ The gap matters most when windows are short, because systems change and old data
 
 \begin{table}[t]
 \centering
-\caption{Positioning of GDMA relative to existing approaches.}\label{tab:gap}
-\footnotesize
-\begin{tabular}{@{}p{6.2cm}cccc@{}}
+\caption{Structured comparison of GDMA with existing approaches: what chooses the weights, how heterogeneity across units is handled, and what is guaranteed.}\label{tab:gap}
+\scriptsize
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{@{}p{3.3cm}p{2.5cm}p{3.6cm}p{3.2cm}p{2.4cm}@{}}
 \toprule
- & Combines & Decision- & Shares strength & Heterogeneous \\
-Approach & candidates & focused loss & across units & weights \\
+Approach & Weights chosen by & Heterogeneity across units & Guarantee & Key references \\
 \midrule
-Per-series combination / JMA / forward validation & \checkmark & & & \checkmark \\
-Pooled combination & \checkmark & & \checkmark & \\
-Quantile / general-loss model averaging & \checkmark & \checkmark & & \checkmark \\
-Shrinkage towards equal or pooled weights & \checkmark & & partial & \checkmark \\
-Data pooling in stochastic optimisation & & \checkmark & partial & \checkmark \\
-Feature-based weights (FFORMA) & \checkmark & & \checkmark & \checkmark \\
-Neural mixture-of-experts gate & \checkmark & (\checkmark) & \checkmark & \checkmark \\
-Data-driven newsvendor, SPO & & \checkmark & \checkmark & \\
-Latent-group panel (quantile) models & & (\checkmark) & \checkmark & \checkmark \\
-\textbf{GDMA (this paper)} & \checkmark & \checkmark & \checkmark & \checkmark \\
+Per-series model averaging & accuracy criterion (Mallows, CV, forward validation) & separate weights per series & asymptotic optimality per series & \citet{Hansen2007,HansenRacine2012,ZhangZhang2023} \\
+Quantile and general-loss averaging & quantile or general loss & separate weights per series & asymptotic optimality per series & \citet{LuSu2015,Yu2024unified} \\
+Pooled combination & accuracy criterion & one rule for all & consistency for the pooled rule & -- \\
+Shrinkage of weights & accuracy criterion & shrinkage towards one common target & mainly empirical & \citet{DieboldShin2019} \\
+Feature-based and neural weights & accuracy or decision loss & weights as a function of hand-chosen features & optimality only for \citet{Gong2026moe} & \citet{MonteroManso2020,Gong2026moe} \\
+Data pooling & decision cost & shrinkage of decisions towards one anchor & benefit even for unrelated problems & \citet{GuptaKallus2022} \\
+Data-driven newsvendor, SPO & decision cost & single model or unit & consistency, generalisation bounds & \citet{BanRudin2019,ElmachtoubGrigas2022} \\
+Latent-group panel models & regression loss (including quantile) & latent groups of parameters & group recovery, inference & \citet{BonhommeManresa2015,GuVolgushev2019} \\
+\textbf{GDMA (this paper)} & \textbf{decision cost, unit-specific asymmetry} & \textbf{latent segments of units, number chosen from data; soft shrinkage to segment} & \textbf{oracle inequality, segment recovery} & -- \\
 \bottomrule
 \end{tabular}
 \end{table}

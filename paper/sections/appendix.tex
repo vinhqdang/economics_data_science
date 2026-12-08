@@ -36,7 +36,7 @@ Letting $\eta\downarrow0$ and substituting $\epsilon=1/(NT_e)$ gives~\eqref{eq:o
 
 Theorem~\ref{thm:oracle} with $\delta=\delta_{N,T}\to0$ slowly (for instance $\log(1/\delta)=\log(NT_e)$) shows $R(\widehat{\bm\gamma},\widehat{\bm W})-R^*_G=O_p(r_{N,T})$ with
 $r_{N,T}=\{GM\log(NT_e)/(NT_e)+\log G/T_e+\log(NT_e)/(NT_e)\}^{1/2}\to0$.
-Dividing by $R^*_G\ge\kappa$ yields $R(\widehat{\bm\gamma},\widehat{\bm W})/R^*_G-1=O_p(r_{N,T}/\kappa)\to_p0$.
+Dividing by $R^*_G\ge r_0$ yields $R(\widehat{\bm\gamma},\widehat{\bm W})/R^*_G-1=O_p(r_{N,T}/r_0)\to_p0$.
 Because $R(\widehat{\bm\gamma},\widehat{\bm W})\ge R^*_N$ always and $R^*_G\ge R^*_N$, the second claim follows once we show $R^*_G=R^*_N$ under the stated structure.
 Let $\bm w^0_g$ be a common minimiser of $R_i$ for all $i$ with $\gamma^0_i=g$ (padding with arbitrary vectors if $G_0<G$); then
 $R(\bm\gamma^0,\bm W^0)=N^{-1}\sum_i\min_{\bm w}R_i(\bm w)=R^*_N$, so $R^*_G\le R^*_N$, and the reverse inequality holds because $\mathcal P_G$ is a subset of the unit-specific class. \qed
@@ -76,6 +76,80 @@ A union bound over units gives $\Pr(\widehat{\bm\gamma}\ne\bm\gamma^0)\le\Pr(E_\
 \emph{Step 4 (oracle equivalence).}
 On the event $\{\widehat{\bm\gamma}=\bm\gamma^0\}$, $\widehat{\bm W}$ minimises $\widehat R(\bm\gamma^0,\cdot)$, so $\widehat{\bm W}=\widetilde{\bm W}$ (if the minimiser is not unique, the two estimators select from the same set).
 By (ii) this event has probability approaching one. \qed
+
+\subsection*{Proof of Proposition~\ref{prop:primitive}}
+
+Fix unit $i$ and split $\{1,\dots,T\}$ into $2\mu$ consecutive blocks $B_{i,1},\dots,B_{i,2\mu}$ of length $\ell$, and let $H_{i,j}=(\bm z_{it})_{t\in B_{i,j}}$.
+Consider the odd blocks.
+Berbee's lemma \citep{Berbee1979}, applied recursively (\citealp[Section~1.2]{Doukhan1994}), gives, on an enlarged probability space, mutually independent blocks $H^*_{i,1},H^*_{i,3},\dots$ with $H^*_{i,j}$ distributed as $H_{i,j}$ and $\Pr(H^*_{i,j}\ne H_{i,j})\le\beta_i(\ell)$, because consecutive odd blocks are separated by a gap of $\ell$ periods.
+The same construction applies to the even blocks.
+Since the units are independent, the constructions can be carried out independently across units, so the odd coupled blocks of all units are mutually independent, and so are the even ones.
+Let $E_\ell$ be the event that every coupled block equals the original one; then $\Pr(E_\ell^c)\le2N(\mu-1)\beta(\ell)\le NT\beta(\ell)/\ell$.
+Define $\widehat R^{\,*}$ by evaluating $\widehat R$ on the coupled blocks; on $E_\ell$, $\widehat R^{\,*}=\widehat R$ for every policy simultaneously.
+For a fixed policy, $\widehat R^{\,*}=(A_{\mathrm{odd}}+A_{\mathrm{even}})/2$, where $A_{\mathrm{odd}}$ is the average of the $N\mu$ independent block averages $\ell^{-1}\sum_{t\in B_{i,j}}C_i(\bm q_{it}^\top\bm w_{\gamma_i},y_{it})$ over all units and odd blocks; these lie in $[0,L]$ and, by stationarity, their average expectation is $R(\bm\gamma,\bm W)$.
+Hoeffding's inequality gives $\Pr(|A_{\mathrm{odd}}-R|>x)\le2\exp(-2N\mu x^2/L^2)$, and the same for $A_{\mathrm{even}}$.
+Since $|\widehat R^{\,*}-R|\le\max(|A_{\mathrm{odd}}-R|,|A_{\mathrm{even}}-R|)$, $\Pr(|\widehat R^{\,*}-R|>x)\le4\exp(-2N\mu x^2/L^2)$; the unit-level bound is the case $N=1$.
+In the proof of Theorem~\ref{thm:oracle}, apply the union bound to $\widehat R^{\,*}$ instead of $\widehat R$ and intersect with $E_\ell$; the stated probability follows.
+Finally, with $\beta(k)\le C_\beta e^{-bk}$ and $\ell\ge2\log(NT)/b$, $NT\beta(\ell)/\ell\le NTC_\beta(NT)^{-2}=C_\beta/(NT)$. \qed
+
+\subsection*{Proof of Proposition~\ref{prop:growing}}
+
+We follow the proof of Theorem~\ref{thm:recovery} and track the constants.
+\emph{Step 1.}
+Theorem~\ref{thm:oracle}, with $\delta\to0$ slowly, gives $R(\widehat{\bm\gamma},\widehat{\bm W})-R^*_G=O_p(r_{NT})$, and Assumption~\ref{as:groups}(a) gives $(\lambda/N)\sum_i\|\widehat{\bm w}_{\widehat\gamma_i}-\bm w^0_{\gamma^0_i}\|_2^2\le R(\widehat{\bm\gamma},\widehat{\bm W})-R^*_G$.
+By Markov's inequality, for any $\eta>0$ the fraction $F_\eta$ of units with $\|\widehat{\bm w}_{\widehat\gamma_i}-\bm w^0_{\gamma^0_i}\|_2>\eta$ is $O_p\{r_{NT}/(\lambda\eta^2)\}$.
+For any fixed $\epsilon\in(0,1]$, condition (a) gives $F_{\epsilon\eta_*}/\pi\to_p0$, so $\Pr(F_{\epsilon\eta_*}<\pi)\to1$.
+\emph{Step 2.}
+On this event every true segment contains a unit whose estimated weights are within $\epsilon\eta_*\le d/3$ of its true weights, and the argument of Step~2 of Theorem~\ref{thm:recovery} shows that, after relabelling, $\max_g\|\widehat{\bm w}_g-\bm w^0_g\|_2\le\epsilon\eta_*$.
+Since $\epsilon$ is arbitrary, $\max_g\|\widehat{\bm w}_g-\bm w^0_g\|_2=o_p(\eta_*)$.
+\emph{Step 3.}
+On the event $\max_g\|\widehat{\bm w}_g-\bm w^0_g\|_2\le\eta_*$, for a unit of true segment $g$ and any $h\ne g$,
+$R_i(\widehat{\bm w}_h)-R_i(\widehat{\bm w}_g)\ge\lambda(d-\eta_*)^2-\bar aB\sqrt M\eta_*\ge\lambda d^2/4-\lambda d^2/8=\Delta$.
+Misclassification therefore requires $\sup_{\bm w}|\widehat R_i(\bm w)-R_i(\bm w)|\ge\Delta/2$, whose probability is at most $2(24\bar aB/\Delta)^M\exp\{-cT_e\Delta^2/(16L^2)\}$ by the covering argument of Theorem~\ref{thm:recovery}.
+The union bound over units gives $\Pr(\widehat{\bm\gamma}\ne\bm\gamma^0)\le o(1)+2\exp\{\log N+M\log(24\bar aB/\Delta)-cT_e\Delta^2/(16L^2)\}$, which tends to zero under condition (b).
+\emph{Step 4} is unchanged. \qed
+
+\subsection*{Proof of Proposition~\ref{prop:fair}}
+
+\emph{Step 1 (weights).}
+The unit-level concentration of $C_i/L_i$ and the union bound over units give, with probability at least $1-\delta$, $\max_i|\widehat c_i-\bar c_i|/L_i\le\zeta$, hence $|\widehat c_i/\bar c_i-1|\le\zeta/\ell_i\le\zeta/\ell_{\min}\le1/2$ and $|\bar c_i/\widehat c_i-1|\le2\zeta/\ell_{\min}=:\vartheta$.
+\emph{Step 2 (approximate minimiser).}
+Write $\widehat R_{\mathrm{rel}}=N^{-1}\sum_i\widehat R_i/\bar c_i$ and $\widetilde R=N^{-1}\sum_i\widehat R_i/\widehat c_i$, the criterion that is minimised.
+Since $\widehat R_i/\bar c_i\le L_i/\bar c_i\le1/\ell_{\min}$, $|\widetilde R-\widehat R_{\mathrm{rel}}|\le\vartheta/\ell_{\min}$ for every policy.
+Hence the minimiser of $\widetilde R$ minimises $\widehat R_{\mathrm{rel}}$ up to $2\vartheta/\ell_{\min}=4\zeta/\ell_{\min}^2$.
+\emph{Step 3 (uniform deviation).}
+The relative losses lie in $[0,1/\ell_{\min}]$ and are Lipschitz in the weights with constant $\bar aB/\bar c_i\le\bar aB/(\ell_{\min}L_i)$.
+The proof of Theorem~\ref{thm:oracle}, with $L=1/\ell_{\min}$, gives with probability at least $1-\delta$
+$\sup_{\mathcal P_G}|\widehat R_{\mathrm{rel}}-R_{\mathrm{rel}}|\le\ell_{\min}^{-1}\{(GM\log(3NT_e)+N\log G+\log(2/\delta))/(cNT_e)\}^{1/2}+2\bar aB\max_i(1/L_i)/(\ell_{\min}NT_e)$.
+Combining the two steps as in the proof of Theorem~\ref{thm:oracle} gives the bound on the intersection of the two events. \qed
+
+\section{Implementation details and tuning parameters}\label{app:tuning}
+
+\begin{table}[h]
+\centering
+\caption{Tuning parameters and implementation details. All choices are the same in every application and simulation unless stated otherwise.}\label{tab:tuning}
+\footnotesize
+\begin{tabular}{@{}p{5.2cm}p{9.6cm}@{}}
+\toprule
+Item & Setting \\
+\midrule
+Maximum number of segments $G_{\max}$ & 6 (U.S.\ panel, global panel and all simulations) \\
+Choice of $G$ & one-standard-error rule on validation days (every third day of the window, counted back from its last day) \\
+Starts $S$ & 4 in the applications (plus a warm start from the previous week's memberships); 6 in the simulations; seeds by $k$-means++ in regret space \\
+Assignment/weight iterations & at most 30 per start; stop when memberships do not change \\
+Weight step & softplus-smoothed newsvendor loss, minimised over the simplex by SLSQP (SciPy), tolerance $10^{-10}$, at most 200 iterations \\
+Bandwidth $\varepsilon$ & $0.02\times$ the unit's mean absolute error of the equal-weight combination in the window \\
+Shrinkage intensities $\kappa$ (soft GDMA, shrinkage benchmark) & grid $\{0,0.25,0.5,0.75,1\}$, chosen on the same validation days \\
+Two-step clustering & $k$-means (10 initialisations) on unit-specific weights; number of clusters by the same one-standard-error rule \\
+Fairness weights & $\omega_i\propto1/c^0_i$, $c^0_i$ the in-window cost of the reference forecaster, normalised to mean one \\
+Estimation window $W$ & 28 days (main); 7, 14 and 56 days as robustness (U.S.); 14 days (global) \\
+Re-estimation & weekly; candidate margins re-computed daily from the residuals of the previous 28 days \\
+Neural gate & two hidden layers of 64 units, softmax output; Adam, learning rate $3\times10^{-3}$, weight decay $10^{-4}$, 400 epochs with early stopping on the last 4 of 52 training weeks; average of 2 seeds; re-trained every 4 weeks \\
+Storage & 4-hour batteries, round-trip efficiency 0.85, initial state of charge one half; power grid from 0 to 15\% of mean demand (14 points); budgets 1, 5, 10 and 20\,GW \\
+Fair siting floors $\lambda$ & $\{0,0.5,1\}$ (share of a continent's demand share guaranteed), and maximin \\
+\bottomrule
+\end{tabular}
+\end{table}
 
 \section{Out-of-sample risk}\label{app:oos}
 

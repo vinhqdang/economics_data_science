@@ -8,8 +8,11 @@ Meanwhile, governments are funding large battery programmes, and planners must d
 
 Forecasts are plentiful: official day-ahead forecasts, persistence and calendar rules, statistical and machine-learning models, and foundation models that forecast any series zero-shot \citep{Ansari2024chronos}.
 None dominates everywhere, so combining them is attractive.
-Model averaging, from \citet{BatesGranger1969} to \citet{Hansen2007}, \citet{HansenRacine2012}, \citet{ZhangWanZou2013} and \citet{ZhangLiu2023}, offers two options for many series.
-Weights can be estimated series by series, which respects heterogeneity but is noisy when histories are short---the root of the ``forecast-combination puzzle'' that simple averages often beat estimated weights \citep{SmithWallis2009,Claeskens2016}---or one set can be estimated for all series, which is precise but imposes one rule on systems facing different conditions.
+Existing combination methods differ mainly in how much they let units share.
+At one end, weights are estimated separately for each series, by a Mallows or cross-validation criterion \citep{Hansen2007,HansenRacine2012} or by forward validation for time series \citep{ZhangZhang2023}; this respects heterogeneity but is noisy when histories are short, which is the usual explanation of the ``forecast-combination puzzle'' that simple averages often beat estimated weights \citep{SmithWallis2009,Claeskens2016}.
+At the other end, one set of weights is estimated for all series, which is precise but imposes one rule on systems facing different conditions.
+Between the two, weights are shrunk towards a common target \citep{DieboldShin2019} or predicted from series features \citep{MonteroManso2020}, but the target is the same for every unit and the features must be chosen by hand.
+Almost all of these methods also choose weights for forecast accuracy, not for the cost of the decision that the forecast feeds.
 A third option, a network mapping features to weights \citep{MonteroManso2020,Gong2026moe}, costs thousands of parameters and weights that are hard to audit.
 All three typically judge a combination by accuracy, whereas the planner is judged by decision cost; learning directly for the decision can be much better than forecasting accurately and then optimising \citep{BanRudin2019,BertsimasKallus2020,ElmachtoubGrigas2022}.
 

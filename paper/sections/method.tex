@@ -51,10 +51,17 @@ Third, because each unit keeps its own critical ratio and its own candidate marg
 Problem~\eqref{eq:gdma} is a mixed-integer problem, but it has the structure of $k$-means with a non-Euclidean, data-dependent distortion, as in the grouped fixed-effects estimator of \citet{BonhommeManresa2015}.
 Given memberships, the weights of each segment solve a pooled convex problem on the simplex; given weights, each unit joins the segment whose weights give it the lowest in-window cost.
 Algorithm~\ref{alg:gdma} alternates the two steps.
-The weight step is a linear program; for speed we minimise a softplus-smoothed check function,
-$\rho^\varepsilon_\tau(r)=\tau r+\varepsilon\log(1+e^{-r/\varepsilon})$, with bandwidth $\varepsilon$ equal to $2\%$ of the unit's typical decision error, by sequential quadratic programming.
-On our data the smoothed solution is within $0.01\%$ of the exact linear-programming optimum in cost.
-Each iteration weakly decreases the objective, so the algorithm converges to a local solution in finitely many steps; we run several starts and keep the best.
+The weight step is a linear program.
+For speed we replace the check function by the softplus approximation $\rho^\varepsilon_\tau(r)=\tau r+\varepsilon\log(1+e^{-r/\varepsilon})$ and minimise the smoothed criterion over the simplex with a sequential quadratic programming solver (SLSQP, tolerance $10^{-10}$, at most 200 iterations).
+The approximation is convex, infinitely differentiable, has the logistic function as its derivative, and satisfies $0\le\rho^\varepsilon_\tau-\rho_\tau\le\varepsilon\log2$ uniformly, so the minimiser of the smoothed criterion is within $\varepsilon\log2$ per observation (times $u_i+o_i$) of the exact minimum in cost.
+Other smoothings have the same properties: the convolution smoothing of \citet{GalvaoKato2016} and \citet{Fernandes2021}, $\rho_\tau*K_h$, with error at most $0.40h$ for a Gaussian kernel, and the local quadratic smoothing of the kink of \citet{Jennings1996}, with error at most $\varepsilon/4$ but only one continuous derivative.
+Convolution smoothing is the natural choice when inference on the smoothed estimator is the goal \citep{He2023conquer}; we only need a fast and accurate optimiser, and the softplus gives a smooth gradient everywhere at no extra cost.
+The bandwidth $\varepsilon$ is set to $2\%$ of the unit's typical decision error (the mean absolute error of the equal-weight combination in the window), which makes the approximation error at most $1.4\%$ of that error and keeps the problem scale-free across units of very different size.
+The solver, not the bandwidth rule, is what the phrase ``sequential quadratic programming'' refers to.
+Section~\ref{sec:simcomp} compares the three smoothings and five bandwidths with the exact linear-programming solution; the choice matters little.
+Each iteration weakly decreases the objective, so the algorithm converges to a local solution in finitely many steps; we run $S$ starts and keep the best ($S=6$ in the simulations and $S=4$ in the applications, plus a warm start).
+One iteration costs $N$ evaluations of $G$ candidate weight vectors ($O(NTMG)$ operations) and $G$ smoothed convex fits on the pooled data of each segment, so the cost of a fit grows linearly in $N$, $T$, $G$ and $S$; the unit-specific weights needed for the seeding add $N$ small convex fits.
+Section~\ref{sec:simcomp} reports wall-clock times.
 Starting values are drawn by a $k$-means++ rule \citep{ArthurVassilvitskii2007} in \emph{regret space}: the next seed unit is drawn with probability proportional to the extra cost that units would incur if forced to use the closest existing seed's own weights.
 In rolling applications the memberships of the previous window provide an additional warm start.
 
@@ -78,7 +85,11 @@ In rolling applications the memberships of the previous window provide an additi
 \subsection{Soft segments}\label{sec:soft}
 
 Segments need not be exact.
-When units within a segment are similar but not identical, a unit may benefit from a rule that sits between its own estimated weights and those of its segment.
+When units within a segment are similar but not identical, a rule between a unit's own estimated weights and those of its segment can beat both, for the reason behind James--Stein and empirical Bayes shrinkage.
+Near a unit's optimum $\bm w_i^*$ its risk is approximately quadratic, $R_i(\bm w)\approx R_i(\bm w_i^*)+(\bm w-\bm w_i^*)^\top\bm H_i(\bm w-\bm w_i^*)$.
+The unit's own estimate is unbiased but noisy, with excess risk $v_i\approx\operatorname{tr}(\bm H_i\bm\Sigma_i)/T_e$; the segment's estimate pools many units, so its noise is negligible, but it is biased by $\bm b_i=\bm w^*_{g}-\bm w_i^*$, with excess risk $b_i^2=\bm b_i^\top\bm H_i\bm b_i$.
+The convex combination with weight $\kappa$ on the segment has excess risk approximately $(1-\kappa)^2v_i+\kappa^2b_i^2$, minimised at $\kappa_i^*=v_i/(v_i+b_i^2)$, where it equals $v_ib_i^2/(v_i+b_i^2)<\min(v_i,b_i^2)$.
+Shrinking towards the segment therefore helps exactly when the unit's own estimate is noisy relative to its distance from the segment: short windows and similar units call for $\kappa$ near one, long windows and heterogeneous segments for $\kappa$ near zero.
 \emph{Soft GDMA} uses
 \begin{equation}\label{eq:soft}
 \widehat{\bm w}^{\,\mathrm{soft}}_i=(1-\kappa)\,\widehat{\bm w}_i+\kappa\,\widehat{\bm w}_{\widehat\gamma_i},\qquad\kappa\in[0,1],
@@ -86,16 +97,17 @@ When units within a segment are similar but not identical, a unit may benefit fr
 where $\widehat{\bm w}_i$ are the unit-specific weights and $\widehat{\bm w}_{\widehat\gamma_i}$ the GDMA weights of the unit's segment.
 Because the simplex is convex, $\widehat{\bm w}^{\,\mathrm{soft}}_i\in\Delta_M$.
 The family nests every benchmark: $\kappa=1$ is GDMA, $\kappa=0$ is unit-specific weights, $G=1$ is shrinkage towards pooled weights (a decision-focused analogue of \citealp{DieboldShin2019}), and $G=1,\kappa=1$ is pooled weights.
-The number of segments is chosen exactly as for GDMA (next subsection); given $G$, $\kappa$ is chosen on the same hold-out block from $\{0,0.25,0.5,0.75,1\}$.
+The number of segments is chosen exactly as for GDMA (next subsection); given $G$, $\kappa$ is chosen on the same validation days from $\{0,0.25,0.5,0.75,1\}$.
 Choosing $G$ first keeps the search small, which matters because hold-out costs are noisy when windows are short.
 Segment centres play the role of data-driven prior means, in the spirit of empirical Bayes shrinkage towards group-specific targets.
 
 \subsection{Choosing the number of segments}
 
-We split the estimation window into an early block (the first two thirds) and a late block.
-For each $G\in\{1,\dots,G_{\max}\}$ we estimate~\eqref{eq:gdma} on the early block and record every unit's cost on the late block under its estimated membership and weights.
-Let $G^\dagger$ minimise the total late-block cost.
-Following the one-standard-error rule \citep{HastieTibshiraniFriedman2009}, we choose the smallest $G$ whose total late-block cost exceeds that of $G^\dagger$ by no more than one standard error of the summed unit-level cost differences, and then re-estimate on the full window.
+We split the estimation window into fitting and validation days: every third day, counted back from the last day of the window, is a validation day.
+Because the window moves by a week at each re-estimation, the validation days cycle through the days of the week, and both sets span the whole window.
+For each $G\in\{1,\dots,G_{\max}\}$, with $G_{\max}=6$ throughout, we estimate~\eqref{eq:gdma} on the fitting days and record every unit's cost on the validation days under its estimated membership and weights.
+Let $G^\dagger$ minimise the total validation cost.
+Following the one-standard-error rule \citep{HastieTibshiraniFriedman2009}, we choose the smallest $G$ whose total validation cost exceeds that of $G^\dagger$ by no more than one standard error of the summed unit-level cost differences, and then re-estimate on the full window.
 The rule respects time order and prefers parsimonious segmentations, which are easier to explain to the operators who would have to adopt them.
 
 \subsection{From commitment rules to storage siting}\label{sec:siting}
@@ -111,13 +123,19 @@ d_{it}=\min\{P_i,\,s_{it},\,e_{it}\},\qquad c_{it}=\min\{P_i,\,x_{it},\,(\bar hP
 e_{i,t+1}=e_{it}-d_{it}+\eta\, c_{it},
 \end{gather*}
 and every MWh discharged avoids the underage cost $u_i$.
-The annual value of battery power, $V_i(P)$, equal to $u_i$ times the expected energy discharged per year, is non-decreasing and typically concave in $P$, because each additional MW of power is called on only in rarer and larger shortfalls; where the estimated curve is not concave on the grid we replace later increments by the running minimum of the marginal values, which yields a concave lower bound.
-Given an annualised cost $\kappa$ per MW of battery power, the planner solves
+The battery starts half full, $e_{i1}=\bar hP_i/2$.
+The annual value of battery power is the shortfall cost it avoids per year,
+\begin{equation}\label{eq:value}
+V_i(P)=\frac{u_i}{Y_i}\sum_{t\in\mathcal T_i}d_{it}(P),
+\end{equation}
+where $\mathcal T_i$ is unit $i$'s evaluation period, $Y_i=|\mathcal T_i|/8760$ its length in years, and $d_{it}(P)$ the discharge of a battery of power $P$ given by the recursion above; in money, $V_i$ is multiplied by the value of one unit of cost (Section~\ref{sec:storage}).
+$V_i$ is non-decreasing and typically concave in $P$, because each additional MW of power is called on only in rarer and larger shortfalls; where the estimated curve is not concave on the grid we replace later increments by the running minimum of the marginal values, which yields a concave lower bound.
+Given an annualised cost $c_B$ per MW of battery power, the planner solves
 \begin{equation}\label{eq:siting}
-\max_{P_1,\dots,P_N\ge0}\ \sum_{i=1}^N\big\{V_i(P_i)-\kappa P_i\big\}\quad\text{subject to}\quad\sum_{i=1}^N P_i\le B,
+\max_{P_1,\dots,P_N\ge0}\ \sum_{i=1}^N\big\{V_i(P_i)-c_BP_i\big\}\quad\text{subject to}\quad\sum_{i=1}^N P_i\le B,
 \end{equation}
 where $B$ is a storage budget or deployment target (for example a national or continental procurement programme).
-Because each (concavified) $V_i$ is concave, a greedy algorithm that adds power in small increments to the unit with the highest marginal value is optimal for~\eqref{eq:siting}; without the budget constraint, each unit simply installs power until its marginal value falls to $\kappa$.
+Because each (concavified) $V_i$ is concave, a greedy algorithm that adds power in small increments to the unit with the highest marginal value is optimal for~\eqref{eq:siting}; without the budget constraint, each unit simply installs power until its marginal value falls to $c_B$.
 We estimate $V_i$ on a grid of battery sizes from the out-of-sample shortfall and surplus paths of each commitment rule.
 
 The two stages interact in two ways that matter for management.

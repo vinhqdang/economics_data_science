@@ -34,8 +34,25 @@ and, for every $i$ and fixed $\bm w$, $\Pr(|\widehat R_i(\bm w)-R_i(\bm w)|>x)\l
 \end{assumption}
 
 Assumption~\ref{as:concentration} is a high-level condition.
-It holds with $T_e=T$ when observations are independent (Hoeffding's inequality) and, when units are independent and each $\{\bm z_{it}\}_t$ is geometrically $\beta$-mixing, with $T_e=T/(C\log T)$ by the blocking argument of \citet{Yu1994} or the Bernstein inequality of \citet{Merlevede2011}.
-Cross-sectional dependence through common shocks (weather, in our application) reduces the effective number of independent units; the results continue to hold with $N$ replaced by an effective cross-sectional size.
+It holds with $T_e=T$ and $c=2$ when all observations are independent, by Hoeffding's inequality \citep{Hoeffding1963}.
+Proposition~\ref{prop:primitive} derives it from primitive conditions on serially dependent data; the proof, in Appendix~\ref{app:proofs}, uses Berbee's coupling lemma \citep{Berbee1979,Doukhan1994}.
+
+\begin{proposition}[Primitive conditions]\label{prop:primitive}
+Let Assumption~\ref{as:bounded} hold, let the processes $\{\bm z_{it}\}_t$ be independent across units, and let each be $\beta$-mixing with coefficients $\beta_i(k)\le\beta(k)$.
+Fix a block length $\ell$ with $T=2\mu\ell$ for an integer $\mu$.
+Then there is an event $E_\ell$ with $\Pr(E_\ell^c)\le NT\beta(\ell)/\ell$ and a random function $\widehat R^{\,*}$ with $\widehat R^{\,*}=\widehat R$ on $E_\ell$ for every policy simultaneously, such that $\widehat R^{\,*}$ satisfies Assumption~\ref{as:concentration} with $T_e=\mu=T/(2\ell)$, $c=2$ and the constant $2$ in front of the exponential replaced by $4$.
+Consequently, Theorem~\ref{thm:oracle} below holds with probability at least $1-\delta-NT\beta(\ell)/\ell$, with $T_e=T/(2\ell)$, $c=2$ and $\log(2/\delta)$ replaced by $\log(4/\delta)$.
+If $\beta(k)\le C_\beta e^{-bk}$, the choice $\ell=\lceil 2\log(NT)/b\rceil$ gives $NT\beta(\ell)/\ell\le C_\beta/(NT)$ and $T_e\asymp bT/\log(NT)$.
+\end{proposition}
+
+The proposition makes the effective sample length explicit: with geometrically mixing data, the price of serial dependence is a factor of order $\log(NT)$ in the sample length.
+\emph{Cross-sectional dependence} changes the result in one place.
+Suppose the units form $K$ independent clusters of sizes $n_1,\dots,n_K$, with arbitrary dependence within a cluster (for example, systems exposed to the same weather).
+Applying Hoeffding's inequality to the $K$ independent cluster averages, with weights $n_k/N$, gives Assumption~\ref{as:concentration} with $NT_e$ in the exponent replaced by $N_eT_e$, where $N_e=N^2/\sum_kn_k^2\le N$ is the effective number of independent units.
+The constant $2$ and the form of the bound are unchanged, because they come from Hoeffding's inequality for weighted sums; what changes is the sample size that it counts.
+The number of possible memberships is still $G^N$, so in Theorem~\ref{thm:oracle} the denominator $NT_e$ becomes $N_eT_e$ while the numerator keeps $N\log G$: the cost of learning memberships per unit rises from $\log G/T_e$ to $(N/N_e)\log G/T_e$.
+With clusters of at most $\bar n$ units, $N/N_e\le\bar n$, and the results continue to hold when $\bar n\log G/T_e\to0$.
+When units are instead independent conditionally on a common process, such as the realised weather, the same arguments apply conditionally on that process, and the results then concern the conditional risk given the common shocks.
 
 \subsection{An oracle inequality}
 
@@ -58,7 +75,7 @@ This is the formal sense in which GDMA resolves the tension between the noise of
 Following the model-averaging literature \citep{Hansen2007,HansenRacine2012,ZhangLiu2023}, call a weight choice asymptotically optimal if the ratio of its risk to the lowest attainable risk in its class tends to one.
 
 \begin{corollary}[Asymptotic optimality]\label{cor:ao}
-Let the assumptions of Theorem~\ref{thm:oracle} hold, with $G$ and $M$ possibly growing, and suppose $R^*_G\ge\kappa>0$.
+Let the assumptions of Theorem~\ref{thm:oracle} hold, with $G$ and $M$ possibly growing, and suppose $R^*_G\ge r_0>0$.
 If $GM\log(NT_e)/(NT_e)\to0$ and $\log G/T_e\to0$, then
 $R(\widehat{\bm\gamma},\widehat{\bm W})/R^*_G\to_p1$.
 If, in addition, there are memberships $\bm\gamma^0$ with $G_0\le G$ segments such that $\arg\min_{\bm w}R_i(\bm w)$ depends on $i$ only through $\gamma^0_i$, then $R^*_G=R^*_N=N^{-1}\sum_i\min_{\bm w}R_i(\bm w)$ and
@@ -69,7 +86,7 @@ If, in addition, there are memberships $\bm\gamma^0$ with $G_0\le G$ segments su
 
 The second statement is the relevant one for practice: under a segment structure, GDMA attains the risk of the infeasible benchmark in which every unit knows its own optimal weights, although it estimates only $G(M-1)$ continuous parameters.
 Unit-specific weights attain the same limit only if $M\log(NT_e)/T_e\to0$, a much stronger requirement when windows are short because the system is non-stationary and old data are of limited use.
-The condition $R^*_G\ge\kappa$ excludes the degenerate case of perfect foresight, which never occurs in commitment problems.
+The condition $R^*_G\ge r_0$ excludes the degenerate case of perfect foresight, which never occurs in commitment problems.
 
 \subsection{Recovery of the segments}
 
@@ -94,6 +111,23 @@ Part~(iii) is an exact equivalence, not an asymptotic approximation: on the even
 Any distributional result available for the known-segment estimator therefore transfers to GDMA without modification.
 The recovery condition $\log N/T_e\to0$ is mild: the number of units may grow polynomially in the window length.
 
+\paragraph{Many segments and many candidates}
+Theorem~\ref{thm:recovery} treats $G$ and $M$ as fixed.
+Its proof uses three facts: the average excess risk vanishes (Theorem~\ref{thm:oracle}), every true segment is large enough to contain a well-estimated unit, and each unit's empirical risk is uniformly close to its population risk.
+All three survive when $G=G_{NT}$ and $M=M_{NT}$ grow, at slower rates.
+
+\begin{proposition}[Growing $G$ and $M$]\label{prop:growing}
+Let the assumptions of Theorem~\ref{thm:recovery} hold with $G$, $M$, $\lambda$, $d$ and $\pi$ allowed to depend on $(N,T)$.
+Let $\Delta=\lambda d^2/8$, $\eta_*=\min\{d/3,\ \lambda d^2/(8\bar aB\sqrt M)\}$ and
+$r_{NT}=\{(GM\log(3NT_e)+N\log G)/(NT_e)\}^{1/2}$.
+If (a) $r_{NT}=o(\lambda\eta_*^2\pi)$ and (b) $\{\log N+M\log(24\bar aB/\Delta)\}/(T_e\Delta^2)\to0$, then parts (ii) and (iii) of Theorem~\ref{thm:recovery} hold, and part (i) holds in the form $\max_g\|\widehat{\bm w}_g-\bm w^0_g\|_2=o_p(\eta_*)$.
+\end{proposition}
+
+With $\lambda$ and $d$ fixed and balanced segments ($\pi\asymp1/G$), condition (a) reads $GM\,r_{NT}\to0$ and condition (b) reads $(\log N+M)/T_e\to0$.
+The rates therefore deteriorate polynomially in $G$ and linearly in $M$.
+In practice they deteriorate faster, because $\lambda$ and $d$ are not constant: more candidates make the candidates more collinear, which lowers $\lambda$, and $G$ well-separated segments can only fit in the simplex if $d$ is of order $G^{-1/(M-1)}$.
+This is why the number of segments is chosen from a small range in the applications ($G_{\max}=6$).
+
 \paragraph{Soft GDMA}
 For fixed $(G,\kappa)$, $R_i$ is convex in $\bm w$, so the risk of~\eqref{eq:soft} satisfies
 $R_i(\widehat{\bm w}^{\,\mathrm{soft}}_i)\le(1-\kappa)R_i(\widehat{\bm w}_i)+\kappa R_i(\widehat{\bm w}_{\widehat\gamma_i})$.
@@ -104,8 +138,30 @@ We do not analyse the data-dependent choice of $(G,\kappa)$ on the hold-out, nor
 
 
 \paragraph{Weighted and fair criteria}
-All results of this section hold for criteria in which unit $i$'s costs are multiplied by a weight $\omega_i\in[\underline\omega,\bar\omega]$ with $0<\underline\omega\le\bar\omega<\infty$: the weights only rescale $u_i$ and $o_i$, so Assumptions~\ref{as:bounded}--\ref{as:groups} hold with $\bar a$ replaced by $\bar\omega\bar a$ and $\lambda$ by $\underline\omega\lambda$.
-Fair soft GDMA uses data-dependent weights $\omega_i\propto1/c_i^0$; treating them as fixed within a window, Theorem~\ref{thm:oracle} bounds its weighted excess risk.
-Under the segment structure of Corollary~\ref{cor:ao}, the weighted and unweighted criteria have the same minimiser, because every unit attains its own optimal weights, and since each unit's excess risk is non-negative the unweighted excess risk is at most $1/\underline\omega$ times the weighted one (weights normalised to mean one).
-Fairness then costs nothing asymptotically, although the factor $1/\underline\omega$ can be large when the areas' costs differ by orders of magnitude.
-When segments are only approximate, the fair criterion trades some total cost for a more even distribution of the gains; this is the price of fairness that we measure empirically.
+All results of this section hold for criteria in which unit $i$'s costs are multiplied by a fixed weight $\omega_i\in[\underline\omega,\bar\omega]$ with $0<\underline\omega\le\bar\omega<\infty$: the weights only rescale $u_i$ and $o_i$, so Assumptions~\ref{as:bounded}--\ref{as:groups} hold with $\bar a$ replaced by $\bar\omega\bar a$ and $\lambda$ by $\underline\omega\lambda$.
+Fair soft GDMA instead uses weights estimated from the same window, $\widehat\omega_i=1/\widehat c_i$, where $\widehat c_i=\widehat R_i(\bm e_1)$ is the in-window cost of the reference forecaster (normalising the weights to mean one does not change the minimiser).
+Its target is the average relative risk $R_{\mathrm{rel}}(\bm\gamma,\bm W)=N^{-1}\sum_iR_i(\bm w_{\gamma_i})/\bar c_i$ with $\bar c_i=R_i(\bm e_1)$.
+The relevant quantity for stability is scale-free: let $L_i$ bound unit $i$'s loss and $\ell_i=\bar c_i/L_i$ be the reference cost relative to that bound.
+
+\begin{proposition}[Estimated fairness weights]\label{prop:fair}
+Let Assumption~\ref{as:bounded} hold and $\ell_i\ge\ell_{\min}>0$ for all $i$, and let Assumption~\ref{as:concentration} hold for the relative losses $C_i/\bar c_i$ (which lie in $[0,1/\ell_{\min}]$, so that $L=1/\ell_{\min}$) and, at the unit level, for the normalised losses $C_i/L_i$ (with $L=1$).
+Let $\zeta=\{\log(2N/\delta)/(cT_e)\}^{1/2}\le\ell_{\min}/2$.
+Then, with probability at least $1-2\delta$, the minimiser of the criterion with estimated weights satisfies
+\[
+R_{\mathrm{rel}}(\widehat{\bm\gamma},\widehat{\bm W})\le\inf_{\mathcal P_G}R_{\mathrm{rel}}+\frac{2}{\ell_{\min}}\sqrt{\frac{GM\log(3NT_e)+N\log G+\log(2/\delta)}{c\,NT_e}}+\frac{4\,\zeta}{\ell_{\min}^2}+\frac{4\bar aB}{\ell_{\min}NT_e}\max_i\frac1{L_i}.
+\]
+\end{proposition}
+
+The extra term $4\zeta/\ell_{\min}^2$, of order $\{\log N/T_e\}^{1/2}$, is the price of estimating the weights; it vanishes when $\log N/T_e\to0$.
+The proposition also locates the instability raised by small reference costs.
+Because the fair criterion divides each unit's cost by its own reference cost, a small system is not a problem: its costs and its reference cost scale together.
+The problem is a unit whose reference forecaster is nearly perfect relative to that unit's scale (small $\ell_i$): its weight is large and noisy, and it can dominate the criterion.
+Three remedies reconcile fairness with robustness: a floor, $\widehat\omega_i=1/\max\{\widehat c_i,\ \underline\ell\,s_i\}$ with $s_i$ the unit's scale and $\underline\ell$ a low quantile of $\widehat c_i/s_i$, which replaces $\ell_{\min}$ by $\underline\ell$ in the proposition; power weights $\widehat\omega_i=\widehat c_i^{-\alpha}$ with $\alpha\in[0,1]$, which interpolate between total cost ($\alpha=0$) and one area, one vote ($\alpha=1$); and a longer window for $\widehat c_i$ than for the weights, which raises $T_e$ in $\zeta$.
+Section~\ref{sec:simcal} evaluates the first two.
+
+Why does the fair criterion cost total efficiency only when segments are approximate?
+Under the segment structure of Corollary~\ref{cor:ao}, every unit's own optimum is attainable within its segment, so the weighted and unweighted criteria have the same minimiser whatever the weights; fairness then costs nothing asymptotically.
+When segments are approximate, the members of a segment have different optimal weights, and the segment's common weights are a compromise between them.
+The unweighted criterion sets that compromise in proportion to the members' absolute costs, so it is pulled towards the optimum of the largest systems; the fair criterion sets it in proportion to relative costs, so every member pulls equally.
+The fair compromise therefore raises the total cost, which the unweighted criterion minimises, and lowers the dispersion of relative gains across members.
+This difference is the price of fairness that we measure empirically.
