@@ -1,0 +1,46 @@
+% Application-calibrated study, 200 replications; MCSE in parentheses.
+\begin{tabular}{@{}lr@{}}
+\toprule
+Method & Cost / oracle (MCSE) \\
+\midrule
+EW & 1.262 (0.005) \\
+Ref (candidate 0) & 1.790 (0.013) \\
+Pooled & 1.173 (0.003) \\
+Per-unit & 1.085 (0.002) \\
+Shrink & 1.085 (0.002) \\
+2-step & 1.076 (0.002) \\
+GDMA & 1.076 (0.002) \\
+Soft & 1.075 (0.002) \\
+FairSoft & 1.071 (0.002) \\
+FairSoftCap & 1.071 (0.002) \\
+FairSoftSqrt & 1.072 (0.002) \\
+Oracle & 1.000 (0.000) \\
+\bottomrule
+\end{tabular}
+
+\medskip
+
+\begin{tabular}{@{}lrrrrr@{}}
+\toprule
+Method & Median cost ratio & P90 cost ratio & Share worse than Ref & Total / Ref & Mean max $\omega_i$ \\
+\midrule
+Soft & 0.610 & 0.745 & 0.046 & 0.606 & -- \\
+FairSoft & 0.608 & 0.743 & 0.044 & 0.603 & 24.75 \\
+FairSoftCap & 0.608 & 0.743 & 0.045 & 0.604 & 13.10 \\
+FairSoftSqrt & 0.609 & 0.744 & 0.045 & 0.604 & 7.66 \\
+Per-unit & 0.617 & 0.753 & 0.045 & 0.612 & -- \\
+Shrink & 0.617 & 0.752 & 0.045 & 0.612 & -- \\
+\bottomrule
+\end{tabular}
+
+\medskip
+
+\begin{tabular}{@{}lrrr@{}}
+\toprule
+Method & ARI & Purity & Mean $G$ \\
+\midrule
+GDMA & 0.848 & 0.936 & 4.80 \\
+2-step & 0.842 & 0.942 & 5.01 \\
+Soft & -- & -- & 4.80 \\
+\bottomrule
+\end{tabular}

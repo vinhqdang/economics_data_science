@@ -1,0 +1,23 @@
+\begin{tabular}{@{}llrrrrr@{}}
+\toprule
+Smoothing & $\varepsilon$ (share of error scale) & Seconds & In-sample excess (\%) & Out-of-sample excess (\%) & $\lVert w-w^{\mathrm{LP}}\rVert_1$ & SLSQP iterations \\
+\midrule
+Gaussian & 0.005 & 0.025 & 0.000 & 0.009 & 0.008 & 13.3 \\
+Gaussian & 0.010 & 0.023 & 0.001 & 0.016 & 0.012 & 11.3 \\
+Gaussian & 0.020 & 0.021 & 0.002 & 0.020 & 0.018 & 11.2 \\
+Gaussian & 0.050 & 0.015 & 0.007 & 0.026 & 0.030 & 10.7 \\
+Gaussian & 0.100 & 0.014 & 0.016 & 0.044 & 0.047 & 9.9 \\
+Quadratic & 0.005 & 0.019 & 0.000 & 0.005 & 0.007 & 14.2 \\
+Quadratic & 0.010 & 0.018 & 0.001 & 0.011 & 0.010 & 12.4 \\
+Quadratic & 0.020 & 0.015 & 0.001 & 0.018 & 0.014 & 11.5 \\
+Quadratic & 0.050 & 0.013 & 0.004 & 0.021 & 0.025 & 10.9 \\
+Quadratic & 0.100 & 0.011 & 0.010 & 0.031 & 0.035 & 10.2 \\
+Softplus & 0.005 & 0.022 & 0.001 & 0.014 & 0.011 & 12.4 \\
+Softplus & 0.010 & 0.019 & 0.002 & 0.019 & 0.016 & 10.8 \\
+Softplus & 0.020 & 0.018 & 0.004 & 0.022 & 0.024 & 10.3 \\
+Softplus & 0.050 & 0.015 & 0.013 & 0.041 & 0.042 & 10.6 \\
+Softplus & 0.100 & 0.013 & 0.064 & 0.132 & 0.102 & 9.8 \\
+\midrule
+Exact LP & -- & 11.129 & 0.000 & 0.000 & 0.000 & -- \\
+\bottomrule
+\end{tabular}
