@@ -16,6 +16,7 @@ where rho_tau is the check (pinball) function.  GDMA solves
 """
 import numpy as np
 from scipy.optimize import minimize
+from scipy.special import ndtr
 
 __all__ = [
     "newsvendor_cost", "squared_cost", "fit_weights", "cost_matrix",
@@ -41,13 +42,31 @@ def squared_cost(y, q, scale):
 # --------------------------------------------------------------------------
 # weight estimation on the simplex for one pooled sample
 # --------------------------------------------------------------------------
-def _smooth_pinball(w, Q, y, a, tau, eps):
-    """Softplus smoothing of a * rho_tau(y - Qw); exact as eps -> 0."""
+def _smooth_pinball(w, Q, y, a, tau, eps, smoothing="softplus"):
+    """Smoothing of a * rho_tau(y - Qw); exact as eps -> 0.
+
+    softplus: eps * log(1 + exp(-r/eps)); gauss: convolution with a Gaussian of
+    bandwidth h = eps; quad: local quadratic smoothing of the kink of width eps.
+    """
     r = y - Q @ w
-    z = -r / eps
-    val = np.sum(a * (tau * r + eps * np.logaddexp(0.0, z)))
-    sig = 0.5 * (1.0 + np.tanh(0.5 * z))
-    grad = -(Q.T @ (a * (tau - sig)))
+    if smoothing == "softplus":
+        z = -r / eps
+        val = np.sum(a * (tau * r + eps * np.logaddexp(0.0, z)))
+        sig = 0.5 * (1.0 + np.tanh(0.5 * z))
+        dr = tau - sig
+    elif smoothing == "gauss":
+        cdf = ndtr(-r / eps)
+        val = np.sum(a * (r * (tau - cdf) + eps * np.exp(-0.5 * (r / eps) ** 2) / np.sqrt(2 * np.pi)))
+        dr = tau - cdf
+    elif smoothing == "quad":
+        x = -r
+        p = np.where(x <= -eps, 0.0, np.where(x >= eps, x, (x + eps) ** 2 / (4 * eps)))
+        dp = np.clip((x + eps) / (2 * eps), 0.0, 1.0)
+        val = np.sum(a * (tau * r + p))
+        dr = tau - dp
+    else:
+        raise ValueError(smoothing)
+    grad = -(Q.T @ (a * dr))
     return val, grad
 
 
@@ -62,15 +81,17 @@ def error_scale(Q, Y):
 
 
 def fit_weights(Q, y, u=None, o=None, loss="newsvendor", scale=None, w0=None,
-                eps_frac=0.02, center=None, lam=0.0):
+                eps_frac=0.02, center=None, lam=0.0, smoothing="softplus", info=None):
     """Minimise the (pooled) empirical loss over the unit simplex.
 
     Q : (n, M), y : (n,); u, o, scale : (n,) row-level parameters.
     For the newsvendor loss `scale` is the per-row error scale that sets the
     smoothing bandwidth eps = eps_frac * scale; for the squared loss it is the
-    per-row normalisation of the errors.
+    per-row normalisation of the errors.  `smoothing` selects the smoothing of
+    the newsvendor kink (softplus, gauss or quad; see _smooth_pinball).
     With lam > 0 a ridge penalty lam * n * ||w - center||^2 is added, which is
-    used by the shrinkage benchmark.
+    used by the shrinkage benchmark.  If a dict is passed as `info`, the number
+    of SLSQP iterations is stored in info["nit"].
     """
     n, M = Q.shape
     if w0 is None:
@@ -84,7 +105,7 @@ def fit_weights(Q, y, u=None, o=None, loss="newsvendor", scale=None, w0=None,
         norm = 1.0 / max(np.sum(a * eps), 1e-12)
 
         def fun(w):
-            v, g = _smooth_pinball(w, Q, y, a, tau, eps)
+            v, g = _smooth_pinball(w, Q, y, a, tau, eps, smoothing)
             return v * norm, g * norm
     elif loss == "squared":
         a = 1.0 / scale ** 2
@@ -108,6 +129,8 @@ def fit_weights(Q, y, u=None, o=None, loss="newsvendor", scale=None, w0=None,
                    constraints=[{"type": "eq", "fun": lambda w: w.sum() - 1.0,
                                  "jac": lambda w: np.ones(M)}],
                    options={"maxiter": 200, "ftol": 1e-10})
+    if info is not None:
+        info["nit"] = res.nit
     w = np.clip(res.x, 0.0, None)
     return w / w.sum()
 
