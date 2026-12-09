@@ -71,7 +71,7 @@ Near its optimum a unit's risk is approximately quadratic.
 Its own estimate is unbiased but noisy, with excess risk $v_i\approx\operatorname{tr}(\bm H_i\bm\Sigma_i)/T_e$; the segment's estimate pools many units, so its noise is small, but it is biased, with excess risk $b_i^2$.
 The combination with weight $\kappa$ on the segment has excess risk approximately $(1-\kappa)^2v_i+\kappa^2b_i^2$, minimised at $\kappa^*_i=v_i/(v_i+b_i^2)$, where it equals $v_ib_i^2/(v_i+b_i^2)<\min(v_i,b_i^2)$.
 Shrinking helps when the unit's own estimate is noisy relative to its distance from the segment.
-The simulations confirm the argument: soft GDMA is the cheapest method in every cell of the stylised design, including the continuous design in which segments are misspecified (\Tab{tab:sim}), and in the calibrated design (\Tab{tab:simcal}).
+The simulations confirm the argument: soft GDMA is the cheapest method, or tied with the cheapest, in every cell of the stylised design, including the continuous design in which segments are misspecified (\Tab{tab:sim}), and in the calibrated design (\Tab{tab:simcal}).
 
 \begin{comment}
 4. In Section 3.6, clarify the mathematical representation of the annual value of battery power ``$V_i(P)$''.
@@ -128,7 +128,7 @@ The proposition also locates the instability the reviewer points to.
 A small system is not a problem, because its costs and reference cost scale together; the problem is a unit whose reference forecaster is nearly perfect relative to its scale (small $\ell_i$), which receives a large and noisy weight.
 We propose three remedies: a floor on the reference cost, $\widehat\omega_i=1/\max\{\widehat c^0_i,\underline\ell s_i\}$, which replaces $\ell_{\min}$ by $\underline\ell$ in the bound; power weights $\widehat\omega_i\propto(\widehat c^0_i)^{-\alpha}$, $\alpha\in[0,1]$, which interpolate between total cost and ``one area, one vote''; and a longer window for $\widehat c^0_i$ than for the weights.
 The calibrated simulation (\Sec{sec:simcal}, \Tab{tab:simcal}) includes 5\% of units with a nearly perfect reference forecaster.
-They receive weights up to 25 times the mean under the plain fair criterion, yet the estimator is stable: the floor and the square-root weights cut the largest weight to 13 and 8 times the mean and give the same total cost (difference 0.01 percentage points).
+They receive weights up to 25 times the mean under the plain fair criterion, yet the estimator is stable: the floor and the square-root weights cut the largest weight to 13 and 8 times the mean; the floor gives the same total cost (difference 0.01 percentage points), and the square-root weights cost 0.16 points more.
 
 \begin{comment}
 9. Please give a clear explanation for ``When segments are only approximate, the fair criterion trades some total cost for a more even distribution of the gains''.
@@ -140,7 +140,7 @@ When segments are approximate, the members of a segment have different optimal w
 The unweighted criterion weights each member by its absolute cost, so the compromise is pulled towards the largest systems; the fair criterion weights each by its relative cost, so every member pulls equally.
 In sample, the fair compromise therefore raises the total cost, which the unweighted criterion minimises, and evens out the relative gains.
 We also note a qualification found by the new calibrated simulation: out of sample the ranking can reverse when unit sizes differ by orders of magnitude, because the unweighted criterion is then dominated by a few large units and estimates the compromise with more noise.
-In that design the fair variants are 0.44 percentage points cheaper in total than unweighted soft GDMA (95\% confidence interval 0.32--0.56).
+In that design the fair variants are 0.28--0.44 percentage points cheaper in total than unweighted soft GDMA (0.44 for the plain fair weights, 95\% confidence interval 0.32--0.56).
 
 \begin{comment}
 10. How about the computational efficiency of the proposed method?
@@ -175,7 +175,7 @@ We agree.
 Every cell now has 200 replications, \Tab{tab:sim} states the largest Monte Carlo standard error (0.003), and the new \Tab{tab:simdiff} reports paired differences between methods with 95\% confidence intervals and the share of replications in which soft GDMA beats unit-specific weights.
 Because all methods are evaluated on the same replications, paired intervals are much narrower than the standard errors of the means.
 With these intervals the main differences are clearly significant: in the grouped design soft GDMA is cheaper than unit-specific weights in every cell (by 4.4--5.1 percentage points at $T=48$), and hard GDMA is cheaper than two-step clustering in every cell (by 0.3--0.9 points), with every 95\% interval excluding zero.
-Where differences are small, the intervals now show it: in the homogeneous design soft GDMA and shrinkage are indistinguishable, and in the continuous design with $T=672$ soft GDMA and unit-specific weights are.
+Where differences are small, the intervals now show it: in the homogeneous design with $T\le168$ soft GDMA and shrinkage are indistinguishable, and in the continuous design with $T=672$ soft GDMA and unit-specific weights are.
 The calibrated design (\Tab{tab:simcal}) reports Monte Carlo standard errors and paired intervals in the same way.
 
 %======================================================================
@@ -235,7 +235,7 @@ The main text points to the table.
 \resp
 We report the sensitivity (\Sec{sec:simpre}, \Tab{tab:simpre}), with pre-samples of 28, 56, 200 and 672 periods.
 We note that the application's margins use 28 days of \emph{hourly} residuals pooled over the day, that is 672 observations, so the baseline of 200 periods is shorter, not longer, than the application; the 672-period case matches it.
-Shorter pre-samples raise every method's cost (soft GDMA's by up to 2.0 percentage points) but do not change the ranking: soft GDMA is the cheapest method in all 16 cells, and its advantage over unit-specific weights hardly moves.
+Shorter pre-samples raise every method's cost (soft GDMA's by up to 2.0 percentage points, two-step clustering's by up to 4.3) but do not change the ranking: soft GDMA is the cheapest method in all 16 cells, and its advantage over unit-specific weights hardly moves.
 The calibrated design (\Sec{sec:simcal}) uses rolling 28-day margins recomputed daily, exactly as in the application.
 
 \begin{comment}

@@ -45,7 +45,7 @@ Soft GDMA removes this bias by moving towards the unit-specific weights: its sel
 Soft GDMA is therefore never worse than the best benchmark by more than the Monte Carlo error, and it is clearly better whenever the window is short.
 The largest Monte Carlo standard error of a mean cost ratio is 0.003; the paired differences in Table~\ref{tab:simdiff} are much more precise, because all methods are evaluated on the same replications.
 
-Two-step clustering chooses its number of clusters by the same rule and selects a similar number (3.2--5.4 in the grouped design, against 3.1--5.9 for GDMA).
+Two-step clustering chooses its number of clusters by the same rule and selects a similar number (3.2--5.4 in the grouped design, against 3.0--5.9 for GDMA).
 At $T=48$ GDMA recovers the segments better than two-step clustering (ARI 0.91--0.94 against 0.84--0.89); for longer windows its ARI is lower, because it selects more segments.
 Section~\ref{sec:simexact} shows that these additional segments split true segments rather than mix them.
 
@@ -80,7 +80,7 @@ The selected number of segments should therefore be read as the number of decisi
 The stylised design estimates each candidate's safety margin on 200 pre-sample periods, whereas the applications use the residuals of the previous 28 days.
 Because the application pools all hours, its margins rest on 672 hourly residuals, more than the baseline.
 Table~\ref{tab:simpre} in Appendix~\ref{app:sim} varies the pre-sample length over $T_{\mathrm{pre}}\in\{28,56,200,672\}$ for the grouped and continuous designs with $N=50$.
-Shorter pre-samples raise every method's cost, by up to 2.0 percentage points (soft GDMA at $T=48$ and $T_{\mathrm{pre}}=28$ against 200), because noisy margins make the candidates worse.
+Shorter pre-samples raise every method's cost (at $T=48$ and $T_{\mathrm{pre}}=28$ against 200, soft GDMA's by up to 2.0 percentage points and two-step clustering's by up to 4.3), because noisy margins make the candidates worse.
 They do not change the ranking: soft GDMA is the cheapest method in all 16 cells, and its advantage over unit-specific weights at $T=48$ in the grouped design hardly moves (3.8 percentage points with $T_{\mathrm{pre}}=28$, 4.4 with 200).
 Two-step clustering and hard GDMA suffer most from short pre-samples, because noisy margins blur the differences between segments.
 
@@ -114,10 +114,10 @@ Its paired saving over unit-specific weights is 0.99 percentage points (95\% con
 GDMA and two-step clustering are as good as soft GDMA here (paired difference $-0.03$ points, interval $-0.19$ to $0.12$): with four well-separated segments and a 28-day window, the unit-specific weights are precise enough to cluster.
 GDMA selects 4.8 segments on average with purity 0.94, again refining rather than mixing the true segments.
 
-The fair variants are slightly cheaper in total than unweighted soft GDMA (1.071 against 1.075; paired difference $-0.44$ points, interval $-0.56$ to $-0.32$), and they also lower the median and the 90th percentile of the unit-level cost ratios.
+The fair variants are slightly cheaper in total than unweighted soft GDMA (1.071--1.072 against 1.075; paired differences of $-0.44$ points for the plain and floored weights, interval about $-0.56$ to $-0.32$, and $-0.28$ for the power weights, interval $-0.39$ to $-0.17$), and they also lower the median and the 90th percentile of the unit-level cost ratios.
 This is the variance effect discussed after Proposition~\ref{prop:fair}: with scales spread over three orders of magnitude, the unweighted criterion is driven by a few large units.
 The units with a nearly perfect reference forecaster are the only ones worse off than under the reference (4.4--4.6\% of the units under every method, in line with their 5\% share).
-They receive the largest fairness weights, up to 25 times the mean, yet they do not destabilise the estimator: the floored and power weights cut the largest weight to 13 and 8 times the mean and give the same cost.
+They receive the largest fairness weights, up to 25 times the mean, yet they do not destabilise the estimator: the floored and power weights cut the largest weight to 13 and 8 times the mean; the floor gives the same cost, and the power weights cost 0.16 points more.
 Fairness weights estimated from the window are therefore safe in this design, and the floor is a cheap insurance when a few reference costs are extreme.
 
 \subsection{Computation and smoothing}\label{sec:simcomp}
