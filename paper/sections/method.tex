@@ -60,7 +60,7 @@ The bandwidth $\varepsilon$ is set to $2\%$ of the unit's typical decision error
 The solver, not the bandwidth rule, is what the phrase ``sequential quadratic programming'' refers to.
 Section~\ref{sec:simcomp} compares the three smoothings and five bandwidths with the exact linear-programming solution; the choice matters little.
 Each iteration weakly decreases the objective, so the algorithm converges to a local solution in finitely many steps; we run $S$ starts and keep the best ($S=6$ in the simulations and $S=4$ in the applications, plus a warm start).
-One iteration costs $N$ evaluations of $G$ candidate weight vectors ($O(NTMG)$ operations) and $G$ smoothed convex fits on the pooled data of each segment, so the cost of a fit grows linearly in $N$, $T$, $G$ and $S$; the unit-specific weights needed for the seeding add $N$ small convex fits.
+One iteration costs $N$ evaluations of $G$ candidate weight vectors ($O(NTMG)$ operations) and $G$ smoothed convex fits on the pooled data of each segment, so the cost of an iteration grows linearly in $N$, $T$, $G$ and $S$ (the number of iterations to convergence also grows somewhat with $N$; Section~\ref{sec:simcomp}); the unit-specific weights needed for the seeding add $N$ small convex fits.
 Section~\ref{sec:simcomp} reports wall-clock times.
 Starting values are drawn by a $k$-means++ rule \citep{ArthurVassilvitskii2007} in \emph{regret space}: the next seed unit is drawn with probability proportional to the extra cost that units would incur if forced to use the closest existing seed's own weights.
 In rolling applications the memberships of the previous window provide an additional warm start.

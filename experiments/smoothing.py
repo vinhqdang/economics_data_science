@@ -92,8 +92,9 @@ def write_tex(df):
     g = df.fillna({"eps_frac": -1.0}).groupby(["smoothing", "eps_frac"]).mean(numeric_only=True).drop(columns="sample")
     name = {"softplus": "Softplus", "gauss": "Gaussian", "quad": "Quadratic", "LP": "LP"}
     lines = [r"\begin{tabular}{@{}llrrrrr@{}}", r"\toprule",
-             r"Smoothing & $\varepsilon$ / error scale & Seconds & In-sample excess (\%) & Out-of-sample excess (\%) & "
-             r"$\lVert w-w^{\mathrm{LP}}\rVert_1$ & SLSQP iterations \\", r"\midrule"]
+             r" & & & \multicolumn{2}{c}{Excess (\%)} & & SLSQP \\", r"\cmidrule(lr){4-5}",
+             r"Smoothing & $\varepsilon$ & Seconds & In sample & Out of sample & "
+             r"$\lVert w-w^{\mathrm{LP}}\rVert_1$ & iterations \\", r"\midrule"]
     for (sm, ef), r in g.iterrows():
         if sm == "LP":
             continue

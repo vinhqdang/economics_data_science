@@ -147,9 +147,10 @@ The relevant quantity for stability is scale-free: let $L_i$ bound unit $i$'s lo
 Let Assumption~\ref{as:bounded} hold and $\ell_i\ge\ell_{\min}>0$ for all $i$, and let Assumption~\ref{as:concentration} hold for the relative losses $C_i/\bar c_i$ (which lie in $[0,1/\ell_{\min}]$, so that $L=1/\ell_{\min}$) and, at the unit level, for the normalised losses $C_i/L_i$ (with $L=1$).
 Let $\zeta=\{\log(2N/\delta)/(cT_e)\}^{1/2}\le\ell_{\min}/2$.
 Then, with probability at least $1-2\delta$, the minimiser of the criterion with estimated weights satisfies
-\[
-R_{\mathrm{rel}}(\widehat{\bm\gamma},\widehat{\bm W})\le\inf_{\mathcal P_G}R_{\mathrm{rel}}+\frac{2}{\ell_{\min}}\sqrt{\frac{GM\log(3NT_e)+N\log G+\log(2/\delta)}{c\,NT_e}}+\frac{4\,\zeta}{\ell_{\min}^2}+\frac{4\bar aB}{\ell_{\min}NT_e}\max_i\frac1{L_i}.
-\]
+\begin{multline*}
+R_{\mathrm{rel}}(\widehat{\bm\gamma},\widehat{\bm W})\le\inf_{\mathcal P_G}R_{\mathrm{rel}}+\frac{2}{\ell_{\min}}\sqrt{\frac{GM\log(3NT_e)+N\log G+\log(2/\delta)}{c\,NT_e}}\\
++\frac{4\,\zeta}{\ell_{\min}^2}+\frac{4\bar aB}{\ell_{\min}NT_e}\max_i\frac1{L_i}.
+\end{multline*}
 \end{proposition}
 
 The extra term $4\zeta/\ell_{\min}^2$, of order $\{\log N/T_e\}^{1/2}$, is the price of estimating the weights; it vanishes when $\log N/T_e\to0$.

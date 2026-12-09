@@ -1,0 +1,38 @@
+\begin{tabular}{@{}lrrrrr@{}}
+\toprule
+Method & $N=25$ & $N=50$ & $N=125$ & $N=250$ & $N=500$ \\
+\midrule
+Per-unit & 0.03 & 0.05 & 0.19 & 0.32 & 0.46 \\
+Pooled & 0.01 & 0.02 & 0.06 & 0.12 & 0.19 \\
+Two-step (fixed $G=4$) & 0.05 & 0.06 & 0.25 & 0.42 & 0.66 \\
+GDMA (fixed $G=4$) & 0.15 & 0.16 & 1.20 & 3.43 & 7.90 \\
+Soft GDMA (full selection) & 0.50 & 0.92 & 4.56 & 13.57 & 31.26 \\
+Neural gate (one training) & 10.79 & 11.71 & 56.06 & 130.94 & 272.42 \\
+\bottomrule
+\end{tabular}
+
+\medskip
+
+\begin{tabular}{@{}llr@{}}
+\toprule
+GDMA ($N=125$) & Setting & Seconds \\
+\midrule
+candidates $M$ & $5$ & 0.49 \\
+ & $7$ & 0.77 \\
+ & $11$ & 0.86 \\
+ & $15$ & 0.85 \\
+groups $G$ & $1$ & 0.06 \\
+ & $2$ & 0.82 \\
+ & $3$ & 0.97 \\
+ & $4$ & 1.29 \\
+ & $5$ & 1.18 \\
+ & $6$ & 1.46 \\
+starts $S$ & $1$ & 0.54 \\
+ & $2$ & 0.82 \\
+ & $4$ & 1.30 \\
+ & $8$ & 2.14 \\
+ & $16$ & 3.94 \\
+\bottomrule
+\end{tabular}
+% Machine: Intel(R) Xeon(R) Processor @ 2.30GHz, cores used 1, Python 3.11.18, numpy 2.4.6, scipy 1.17.1, torch 2.15.0+cpu.
+% Neural gate: one training with two seeds; the application re-trains every 4 weeks.

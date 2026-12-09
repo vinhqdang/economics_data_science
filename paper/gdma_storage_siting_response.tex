@@ -146,9 +146,10 @@ In that design the fair variants are 0.28--0.44 percentage points cheaper in tot
 10. How about the computational efficiency of the proposed method?
 \end{comment}
 \resp
-\Sec{sec:method} now gives the complexity: one iteration of Algorithm~\ref{M-alg:gdma} costs $O(NTMG)$ operations plus $G$ smoothed convex fits, so a fit grows linearly in $N$, $T$, $G$ and the number of starts $S$.
+\Sec{sec:method} now gives the complexity: one iteration of Algorithm~\ref{M-alg:gdma} costs $O(NTMG)$ operations plus $G$ smoothed convex fits, so an iteration grows linearly in $N$, $T$, $G$ and the number of starts $S$; the number of iterations grows somewhat with $N$.
 The new \Sec{sec:simcomp} and \Tab{tab:runtime} report single-thread wall-clock times on a stated machine, for $N$ from 25 to 500, $M$ from 5 to 15, $G$ from 1 to 6 and $S$ from 1 to 16, for every method including the neural gate.
-%RUNTIME-R1
+A GDMA fit for the 125 units of the global panel takes 1.2 seconds and the full soft-GDMA selection 4.6 seconds, so the 335 weekly re-estimations of the global back-test need under half an hour on one core; at $N=500$ the full selection takes 31 seconds.
+The time grows with $N$ somewhat faster than linearly, because larger panels need more iterations, roughly linearly in $S$, and slowly in $M$ and $G$.
 
 \begin{comment}
 11. In Table 2, the ARI of ``GDMA'' performs a more pronounced decline than that of ``2-step'' as $N$, $T$ increase. Can authors provide further evidence for their explanation and supplement a numerical study under assumptions of Theorem 2 to assess segment recovery?
@@ -195,8 +196,9 @@ The table shows the gap: no existing method chooses combination weights by an as
 \end{comment}
 \resp
 \Sec{sec:simcomp} and \Tab{tab:runtime} now report single-thread wall-clock times (machine and software versions in the table note) on windows of the calibrated design: scaling in $N\in\{25,50,125,250,500\}$, $M\in\{5,7,11,15\}$, $G\in\{1,\dots,6\}$ and $S\in\{1,2,4,8,16\}$, for unit-specific, pooled, two-step, GDMA, the full soft-GDMA selection, and the neural gate.
-%RUNTIME-R2
-\Sec{sec:method} also gives the complexity, which is linear in $N$, $T$, $G$ and $S$.
+In brief: at $N=125$, unit-specific weights take 0.19 seconds, pooled weights 0.06, two-step clustering 0.25, GDMA with fixed $G$ 1.2, the full soft-GDMA selection 4.6, and one training of the neural gate 56 seconds (at $N=500$: 0.46, 0.19, 0.66, 7.9, 31 and 272 seconds).
+GDMA is therefore slower than the convex benchmarks but an order of magnitude faster than the neural gate, and fast enough for weekly or daily re-estimation.
+\Sec{sec:method} also gives the complexity of one iteration, which is linear in $N$, $T$, $G$ and $S$.
 
 \begin{comment}
 3. The simulation does not state how the two-step clustering benchmark chooses its number of clusters. Please use the same hold-out rule as in Section 6.4, or state the choice; since two-step is marginally cheapest in several windows, also explain why joint estimation is needed.

@@ -31,7 +31,7 @@ We report the out-of-sample cost relative to an infeasible oracle that uses, for
 \centering
 \caption{Stylised design: mean paired difference in cost relative to the oracle, in percentage points, with 95\% confidence intervals over 200 replications (negative: the first method is cheaper), and share of replications in which soft GDMA is strictly cheaper than unit-specific weights (higher is better).}\label{tab:simdiff}
 \footnotesize
-\setlength{\tabcolsep}{2.5pt}
+\setlength{\tabcolsep}{1.4pt}
 \input{tables/simulation_diff.tex}
 \end{table}
 
@@ -122,7 +122,18 @@ Fairness weights estimated from the window are therefore safe in this design, an
 
 \subsection{Computation and smoothing}\label{sec:simcomp}
 
-%RUNTIME
+Table~\ref{tab:runtime} reports single-thread wall-clock times on one 28-day window (672 hours) of the calibrated design, on the machine stated in the table note.
+A GDMA fit with four segments and four starts takes 1.2 seconds for the 125 units of the global panel, and the full soft-GDMA selection (all $G\le6$, the hold-out and the shrinkage grid) takes 4.6 seconds, so the 335 weekly re-estimations of the global back-test need under half an hour.
+The time grows with $N$ somewhat faster than linearly (7.9 seconds for a GDMA fit and 31 seconds for the full selection at $N=500$), because larger panels need more iterations, and it grows roughly linearly in $S$ and slowly in $M$ and $G$.
+Unit-specific, pooled and two-step weights are faster (below 0.7 seconds at $N=500$), as they solve only convex problems.
+One training of the neural gate takes 56 seconds at $N=125$ and 272 seconds at $N=500$, 12 and 9 times the full soft-GDMA selection; as the application re-trains it only every four weeks, its weekly cost is still two to three times that of soft GDMA.
+
+\begin{table}[t]
+\centering
+\caption{Single-thread wall-clock time in seconds (median of three runs; one run for the neural gate) on one 28-day window of the calibrated design ($M=11$). Top: by number of units $N$ ($G=4$ and $S=4$ starts where fixed). The neural gate is timed for one training with its two seeds; the application re-trains it every four weeks. Bottom: GDMA with $N=125$, varying one of $M$, $G$ and $S$ at a time (defaults $M=11$, $G=4$, $S=4$). Machine: Intel Xeon processor at 2.30\,GHz, one core; Python 3.11, NumPy 2.4, SciPy 1.17, PyTorch 2.15 (CPU).}\label{tab:runtime}
+\footnotesize
+\input{tables/runtime.tex}
+\end{table}
 
 Table~\ref{tab:smoothing} in Appendix~\ref{app:sim} compares the softplus with the Gaussian convolution smoothing \citep{GalvaoKato2016,Fernandes2021} and the quadratic smoothing of \citet{Jennings1996}, for bandwidths from 0.5\% to 10\% of the error scale, on 20 pooled segments of 30 units and 672 hours from the calibrated design.
 The exact linear program takes 11.1 seconds per fit; every smoothed fit takes about 0.02 seconds, some 500 times faster.
