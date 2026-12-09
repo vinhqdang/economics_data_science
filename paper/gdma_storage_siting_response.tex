@@ -158,12 +158,12 @@ We added the requested study (\Sec{sec:simexact}, \Tab{tab:simexact}) and two ne
 In the \emph{exact} design every unit of a segment has the same critical ratio, so optimal weights are equal within segments and distinct across them, as \Thm{thm:recovery} assumes; $T$ runs up to 2,016.
 \begin{itemize}[nosep]
 \item With $G=3$, GDMA misclassifies about 1\% of the units at $T=48$ and none from $T=168$ on (ARI 0.97 and then 1.00), as the theorem predicts; two-step clustering misclassifies 1.6--1.8\% at $T=48$.
-\item With $G$ chosen by the hold-out, GDMA selects three segments up to $T=168$, but more for very long windows, and its ARI falls to 0.73--0.80 at $T=2{,}016$. The purity remains 1.00 in every cell: the extra segments split true segments and never mix them.
+\item With $G$ chosen by the hold-out, GDMA selects three segments up to $T=168$, but more for very long windows, and its ARI falls to 0.73--0.80 at $T=2{,}016$. The purity is 1.00 in every cell with $T\ge168$ (0.98--0.99 at $T=48$): the extra segments split true segments and do not mix them.
 \end{itemize}
 This is the evidence for our explanation.
 Each candidate's safety margin is estimated unit by unit, so even in the exact design the optimal weights of the members of a segment differ slightly; with very long windows the hold-out detects these differences.
 The ARI penalises such a refinement as heavily as a misallocation, but a refinement is harmless for the decision: GDMA with the selected $G$ is as cheap as, or 0.1\% cheaper than, GDMA with the true $G$ from $T=168$ on.
-The same holds in the stylised design of \Tab{tab:sim}, where units of a segment also differ in critical ratio: the purity of GDMA is \puritygdma, and its cost is below that of two-step clustering in every grouped cell (\Tab{tab:simdiff}).
+The same holds in the stylised design of \Tab{tab:sim}, where units of a segment also differ in critical ratio: the purity of GDMA is at least 0.998 for $T\ge168$, as high as that of two-step clustering, and its cost is below that of two-step clustering in every grouped cell (\Tab{tab:simdiff}).
 GDMA refines more than two-step clustering because it evaluates candidate splits by their effect on the decision cost, which with long windows is estimated precisely, whereas $k$-means on estimated weights cannot see differences smaller than the noise in those weights.
 We now say in \Sec{sec:simexact} that the selected $G$ should be read as the number of decision-relevant groups at the given sample size.
 
@@ -172,9 +172,10 @@ We now say in \Sec{sec:simexact} that the selected $G$ should be read as the num
 \end{comment}
 \resp
 We agree.
-Every cell now has 200 replications, \Tab{tab:sim} states the largest Monte Carlo standard error (\mcsemax), and the new \Tab{tab:simdiff} reports paired differences between methods with 95\% confidence intervals and the share of replications in which soft GDMA beats unit-specific weights.
+Every cell now has 200 replications, \Tab{tab:sim} states the largest Monte Carlo standard error (0.003), and the new \Tab{tab:simdiff} reports paired differences between methods with 95\% confidence intervals and the share of replications in which soft GDMA beats unit-specific weights.
 Because all methods are evaluated on the same replications, paired intervals are much narrower than the standard errors of the means.
-%DIFF-R1
+With these intervals the main differences are clearly significant: in the grouped design soft GDMA is cheaper than unit-specific weights in every cell (by 4.4--5.1 percentage points at $T=48$), and hard GDMA is cheaper than two-step clustering in every cell (by 0.3--0.9 points), with every 95\% interval excluding zero.
+Where differences are small, the intervals now show it: in the homogeneous design soft GDMA and shrinkage are indistinguishable, and in the continuous design with $T=672$ soft GDMA and unit-specific weights are.
 The calibrated design (\Tab{tab:simcal}) reports Monte Carlo standard errors and paired intervals in the same way.
 
 %======================================================================
@@ -207,7 +208,8 @@ This holds in all simulations and, as before, in the applications (\Sec{sec:app}
 On why joint estimation is needed: two-step clustering clusters estimated unit-specific weights, so it works well when these are precise and less well when they are noisy.
 GDMA forms segments by their effect on the decision cost and so does not need precise unit-level weights.
 The new simulations show the difference.
-%TWOSTEP-R2
+In the stylised design, with the same selection rule for both, hard GDMA is cheaper than two-step clustering in 16 of the 18 cells and ties in the other two (homogeneous design, $T=48$), by up to 1.1 percentage points, with every 95\% interval excluding zero in the grouped and continuous designs (\Tab{tab:simdiff}); the gap is largest with short windows, and it persists with short margin pre-samples (up to 1.6 points with $T_{\mathrm{pre}}=28$; \Tab{tab:simpre}).
+In the calibrated design, which has a 28-day window like the applications, the two are statistically indistinguishable (\Tab{tab:simcal}).
 With 28 days of hourly data, as in the U.S.\ application, the unit-specific weights are precise and the two methods find similar segments, which is why they are statistically indistinguishable there (both are in the model confidence set of \Tab{tab:main}).
 Soft GDMA adds unit-level shrinkage, which two-step clustering lacks, and is the most reliable of the three across designs.
 We added this explanation to \Sec{sec:app}.

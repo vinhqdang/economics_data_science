@@ -21,7 +21,7 @@ We report the out-of-sample cost relative to an infeasible oracle that uses, for
 
 \begin{table}[t]
 \centering
-\caption{Stylised design: out-of-sample newsvendor cost relative to the unit-specific oracle (means over 200 replications; lower is better, and the ratio cannot fall below 1), average selected number of segments $\bar G$ of GDMA, and adjusted Rand index (ARI; \citealp{HubertArabie1985}; higher is better) between estimated and true segments for GDMA and two-step clustering. Bold: lowest in the row. The largest Monte Carlo standard error of a mean ratio is \mcsemax.}\label{tab:sim}
+\caption{Stylised design: out-of-sample newsvendor cost relative to the unit-specific oracle (means over 200 replications; lower is better, and the ratio cannot fall below 1), average selected number of segments $\bar G$ of GDMA, and adjusted Rand index (ARI; \citealp{HubertArabie1985}; higher is better) between estimated and true segments for GDMA and two-step clustering. Bold: lowest in the row. The largest Monte Carlo standard error of a mean ratio is 0.003.}\label{tab:sim}
 \footnotesize
 \setlength{\tabcolsep}{2.2pt}
 \input{tables/simulation.tex}
@@ -35,7 +35,19 @@ We report the out-of-sample cost relative to an infeasible oracle that uses, for
 \input{tables/simulation_diff.tex}
 \end{table}
 
-%MAINRESULTS
+Tables~\ref{tab:sim} and~\ref{tab:simdiff} give the results.
+In the grouped design soft GDMA is the cheapest method in every cell.
+Its advantage over unit-specific weights is largest when the window is short (4.4--5.1 percentage points at $T=48$, 1.0--1.2 at $T=168$) and shrinks to 0.1 points at $T=672$, where unit-specific weights are nearly as precise as the oracle; even then soft GDMA is cheaper in 84--96\% of the replications.
+Hard GDMA is cheaper than two-step clustering in all six grouped cells, by 0.3--0.9 points, and every confidence interval excludes zero.
+In the homogeneous design, GDMA selects one segment for short windows, and soft GDMA matches shrinkage, the best benchmark there, and beats pooled weights for long windows, while saving 6.5--6.7 points over unit-specific weights at $T=48$.
+In the continuous design, where the segment structure is misspecified, hard GDMA and two-step clustering lose ground as $T$ grows (3.4--3.9\% above the oracle at $T=672$, against 1.3--1.4\% for unit-specific weights), because forcing different units onto common weights is a bias that does not vanish.
+Soft GDMA removes this bias by moving towards the unit-specific weights: its selected shrinkage $\kappa$ falls from about 0.6 at $T=48$ to about 0.2 at $T=672$, and its cost equals that of unit-specific weights for long windows and is 2.3--3.0 points lower for short ones.
+Soft GDMA is therefore never worse than the best benchmark by more than the Monte Carlo error, and it is clearly better whenever the window is short.
+The largest Monte Carlo standard error of a mean cost ratio is 0.003; the paired differences in Table~\ref{tab:simdiff} are much more precise, because all methods are evaluated on the same replications.
+
+Two-step clustering chooses its number of clusters by the same rule and selects a similar number (3.2--5.4 in the grouped design, against 3.1--5.9 for GDMA).
+At $T=48$ GDMA recovers the segments better than two-step clustering (ARI 0.91--0.94 against 0.84--0.89); for longer windows its ARI is lower, because it selects more segments.
+Section~\ref{sec:simexact} shows that these additional segments split true segments rather than mix them.
 
 \subsection{Segment recovery when the segment structure is exact}\label{sec:simexact}
 
@@ -54,13 +66,13 @@ We let $T$ grow to 2,016 periods and report, besides the ARI, the \emph{purity} 
 Table~\ref{tab:simexact} confirms the consistency result.
 With $G$ fixed at 3, GDMA misclassifies about 1\% of the units at $T=48$ and none from $T=168$ on, and its ARI is 0.97 and then 1.00; two-step clustering misclassifies 1.6--1.8\% at $T=48$.
 With $G$ selected by the hold-out, GDMA picks three segments for $T\le168$ (ARI 0.94--1.00), but more for long windows ($\bar G=3.3$--3.4 at $T=672$ and 4.5--5.2 at $T=2{,}016$), so the ARI falls to 0.73--0.80.
-The purity stays at 1.00 throughout: the extra segments split true segments and never merge units from different ones.
+The purity is 1.00 in every cell with $T\ge168$ (and 0.98--0.99 at $T=48$): the extra segments split true segments and do not merge units from different ones.
 They arise because each unit's candidate commitments carry its own estimated safety margin (Section~\ref{sec:simdesign}), which makes the optimal weights of the members of a segment differ slightly; with 2,016 periods the hold-out detects these differences, and splitting a segment costs little in fit.
 The splits do not hurt the decision: from $T=168$ on, the cost of GDMA with the selected $G$ is equal to, or 0.1\% below, that of GDMA with the true $G$ (and 0.4\% above it in the smallest cell, $N=50$ and $T=48$).
 
 This explains the falling ARI of the stylised design (Table~\ref{tab:sim}).
 The ARI penalises any refinement of the true partition as much as a misallocation, but a refinement only costs a little efficiency, whereas a misallocation imposes the wrong weights on a unit.
-In the grouped cells with $T\ge168$, the purity of GDMA is 1.00, against \puritykm\ for two-step clustering, so the lower ARI of GDMA reflects finer, not wrong, segments; and its cost is below that of two-step clustering in every grouped cell (Table~\ref{tab:simdiff}).
+In the grouped cells with $T\ge168$, the purity of GDMA is at least 0.998, as high as that of two-step clustering (0.996--0.999), so the lower ARI of GDMA reflects finer, not wrong, segments; and its cost is below that of two-step clustering in every grouped cell (Table~\ref{tab:simdiff}).
 The selected number of segments should therefore be read as the number of decision-relevant groups at the given sample size, not as an estimate of a true number of segments, which need not exist.
 
 \subsection{Pre-sample length of the safety margins}\label{sec:simpre}
