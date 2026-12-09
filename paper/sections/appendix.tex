@@ -151,6 +151,23 @@ Fair siting floors $\lambda$ & $\{0,0.5,1\}$ (share of a continent's demand shar
 \end{tabular}
 \end{table}
 
+\section{Additional Monte Carlo results}\label{app:sim}
+
+\begin{table}[h]
+\centering
+\caption{Stylised design, $N=50$: out-of-sample cost relative to the oracle (means over 200 replications; lower is better) for pre-sample lengths $T_{\mathrm{pre}}$ of the candidates' safety margins. The baseline of Table~\ref{tab:sim} is $T_{\mathrm{pre}}=200$; the applications use 28 days of hourly residuals (672 periods).}\label{tab:simpre}
+\footnotesize
+\input{tables/simulation_presample.tex}
+\end{table}
+
+\begin{table}[h]
+\centering
+\caption{Smoothing of the check function: means over 20 pooled segments (30 units, 672 hours, eleven candidates) from the calibrated design. $\varepsilon$: bandwidth as a share of the error scale (mean absolute error of the equal-weight combination). Seconds: single-thread time of one fit (lower is better). Excess: cost of the smoothed solution above that of the exact linear-programming solution, in sample and in the following week (lower is better). $\lVert w-w^{\mathrm{LP}}\rVert_1$: distance to the exact weights (lower is better). The default is the softplus with $\varepsilon=0.02$.}\label{tab:smoothing}
+\footnotesize
+\setlength{\tabcolsep}{3pt}
+\input{tables/smoothing.tex}
+\end{table}
+
 \section{Out-of-sample risk}\label{app:oos}
 
 The theory concerns the population risk $R$ evaluated at the estimated policy.

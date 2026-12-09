@@ -77,6 +77,7 @@ For $W\ge14$ the three cheapest methods are two-step clustering, GDMA and soft G
 They differ by less than 0.2\% at $W=28$ and $W=56$ and about 0.5\% at $W=14$; two-step clustering is marginally cheapest, and at $W=7$ pooled weights are cheapest (0.856, against 0.859--0.867 for the grouped rules).
 Soft GDMA beats the official forecast for the largest share of BAs (63\%, against 57--59\% for the other grouped rules and 54\% for shrinkage), and the one-standard-error rule lowers GDMA's cost at $W=7$ (0.864 against 0.874 for the hold-out minimum).
 Which grouped variant is used matters less than using cross-sectional structure.
+Joint estimation pays when the unit-specific weights that two-step clustering clusters are noisy: in the simulations it is cheaper than two-step clustering with short windows or short margin pre-samples and never more expensive in the grouped designs (Section~\ref{sec:sim}), whereas 28 days of hourly data make the BA-specific weights precise enough for both to find similar segments.
 
 \emph{Fourth, the savings are economically meaningful.}
 At $W=28$ the official-forecast policy costs 0.0779 units per MWh of demand and soft GDMA 0.0651, a saving of 0.0128.

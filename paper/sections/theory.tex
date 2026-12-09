@@ -163,5 +163,8 @@ Why does the fair criterion cost total efficiency only when segments are approxi
 Under the segment structure of Corollary~\ref{cor:ao}, every unit's own optimum is attainable within its segment, so the weighted and unweighted criteria have the same minimiser whatever the weights; fairness then costs nothing asymptotically.
 When segments are approximate, the members of a segment have different optimal weights, and the segment's common weights are a compromise between them.
 The unweighted criterion sets that compromise in proportion to the members' absolute costs, so it is pulled towards the optimum of the largest systems; the fair criterion sets it in proportion to relative costs, so every member pulls equally.
-The fair compromise therefore raises the total cost, which the unweighted criterion minimises, and lowers the dispersion of relative gains across members.
+The fair compromise therefore raises the in-sample total cost, which the unweighted criterion minimises, and lowers the dispersion of relative gains across members.
 This difference is the price of fairness that we measure empirically.
+Out of sample the ranking can reverse.
+When unit sizes differ by orders of magnitude, the unweighted criterion is dominated by a few large units, so its effective sample size is small and its segment weights are noisy; the fair criterion spreads the weight across units and estimates the compromise more precisely.
+Section~\ref{sec:simcal} finds this variance effect in a design calibrated to the global panel.

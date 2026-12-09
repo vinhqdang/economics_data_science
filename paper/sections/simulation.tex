@@ -1,45 +1,119 @@
 \section{Monte Carlo evidence}\label{sec:sim}
 
-\subsection{Design}
+Four experiments examine the estimator as it is used in the applications, with $G$ and $\kappa$ chosen on the hold-out.
+The first compares the methods in a stylised design; the second checks segment recovery when the conditions of Theorem~\ref{thm:oracle} hold exactly; the third mimics the global panel; the fourth measures computing time and the effect of the smoothing.
+Every cell uses 200 replications, and all methods choose their tuning parameters by the same rule: the hold-out of Section~\ref{sec:method} (every third day, counted back from the window's end) and, for the number of segments or clusters, the one-standard-error rule.
+Appendix~\ref{app:tuning} lists the tuning parameters, and the code of every experiment is public (see the data availability statement).
 
-The simulation examines the finite-sample behaviour of the estimator as it is used in the applications, with $G$ and $\kappa$ chosen on a hold-out; it does not verify the rates of Section~\ref{sec:theory}, which concern the exact minimiser for a fixed $G$.
-It is deliberately simpler than the applications: units are independent, the data are stationary, and costs are linear, so it isolates the trade-off between the noise of unit-specific weights and the bias of pooled weights.
+\subsection{Stylised design}\label{sec:simdesign}
 
+The first design isolates the trade-off between the noise of unit-specific weights and the bias of pooled weights: units are independent, the data are stationary, and costs are linear.
 We simulate $N\in\{50,200\}$ units and $M=5$ candidate commitment rules.
 Unit $i$ has demand $y_{it}=\mu_i+x_{it}$, with $\mu_i\sim U[20,100]$ and $x_{it}$ a stationary AR(1) process with coefficient 0.5 and standard deviation 5, and critical ratio $\tau_i\sim U[0.6,0.95]$ ($u_i=\tau_i/(1-\tau_i)$, $o_i=1$).
-Candidate $m$ forecasts $f_{itm}=y_{it}-e_{itm}$, where the errors follow AR(1) processes with coefficient 0.5 and innovations with unit-specific scales $s_{im}$ and skewness signs $k_{im}\in\{-1,0,+1\}$ (a centred gamma distribution for $\pm1$, a normal distribution for 0).
-Each candidate becomes a commitment by adding the $\tau_i$-quantile of its errors in a pre-sample of 200 periods.
+Candidate $m$ forecasts $f_{itm}=y_{it}-e_{itm}$, where the errors follow AR(1) processes with coefficient 0.5 and innovations with segment-specific scales and skewness signs $k\in\{-1,0,+1\}$ (a centred gamma distribution for $\pm1$, a normal distribution for 0).
+Each candidate becomes a commitment by adding the $\tau_i$-quantile of its errors in a pre-sample of $T_{\mathrm{pre}}=200$ periods.
 Three designs define the heterogeneity:
-\emph{grouped}---every unit belongs to one of three segments with segment-specific error profiles $(s_{i\cdot},k_{i\cdot})$, so that different candidates are best in different segments;
+\emph{grouped}---every unit belongs to one of three segments with segment-specific error profiles, so that different candidates are best in different segments;
 \emph{homogeneous}---all units share the first profile;
 \emph{continuous}---each unit's error scales are a Dirichlet(1,1,1) mixture of the three profiles, so that no two units share their optimal weights and GDMA's segment structure is misspecified.
 Weights are estimated on $T\in\{48,168,672\}$ periods and evaluated on 1,000 new periods.
-We report the out-of-sample cost relative to an infeasible oracle that uses, for every unit, the exact cost-minimising weights on the evaluation sample itself.
-Each cell uses 50 replications.
-
-\subsection{Results}
+We report the out-of-sample cost relative to an infeasible oracle that uses, for every unit, the exact cost-minimising weights on the evaluation sample itself; the ratio cannot fall below one, and lower is better.
 
 \begin{table}[t]
 \centering
-\caption{Monte Carlo results: out-of-sample newsvendor cost relative to the unit-specific oracle (means over 50 replications), average selected number of segments $\bar G$ of GDMA, and adjusted Rand index (ARI; \citealp{HubertArabie1985}) between estimated and true segments for GDMA and two-step clustering. Bold: lowest in the row. Lower is better. The ratio cannot fall below 1; ARI: higher is better.}\label{tab:sim}
+\caption{Stylised design: out-of-sample newsvendor cost relative to the unit-specific oracle (means over 200 replications; lower is better, and the ratio cannot fall below 1), average selected number of segments $\bar G$ of GDMA, and adjusted Rand index (ARI; \citealp{HubertArabie1985}; higher is better) between estimated and true segments for GDMA and two-step clustering. Bold: lowest in the row. The largest Monte Carlo standard error of a mean ratio is \mcsemax.}\label{tab:sim}
 \footnotesize
 \setlength{\tabcolsep}{2.2pt}
 \input{tables/simulation.tex}
 \end{table}
 
-Table~\ref{tab:sim} supports the theory and clarifies when grouping pays.
+\begin{table}[t]
+\centering
+\caption{Stylised design: mean paired difference in cost relative to the oracle, in percentage points, with 95\% confidence intervals over 200 replications (negative: the first method is cheaper), and share of replications in which soft GDMA is strictly cheaper than unit-specific weights (higher is better).}\label{tab:simdiff}
+\footnotesize
+\setlength{\tabcolsep}{2.5pt}
+\input{tables/simulation_diff.tex}
+\end{table}
 
-\emph{Soft GDMA is the most reliable method.}
-It has the lowest mean cost, or ties for it at three decimals, in every one of the 18 cells.
-Its advantage is largest when windows are short: with true segments and $T=48$ it is 3.5--4.1\% above the oracle against 8.4--8.6\% for unit-specific weights, and even under continuous heterogeneity, where segments are misspecified, it beats unit-specific weights (6.2--6.9\% against 9.1--9.4\% above the oracle) and shrinkage towards pooled weights (7.5\%).
-When units share one error profile it matches pooled weights for short windows and beats them for long ones, where the heterogeneity in critical ratios makes some unit-level adjustment worthwhile.
+%MAINRESULTS
 
-\emph{Hard segments trade bias for variance exactly as Theorem~\ref{thm:oracle} predicts.}
-Plain GDMA beats unit-specific weights in 90--100\% of the replications with true segments and $T=48$, and in all replications with homogeneous units for $T\le168$.
-With long windows ($T=672$), unit-specific weights are estimated precisely and become slightly better (1.2--1.3\% against 1.7--1.8\% above the oracle on average; GDMA is better in at most 2\% of the replications).
-Here GDMA selects five to six segments on average rather than three, because units within a true segment have different critical ratios and therefore different optimal weights: with enough data the hold-out rule correctly detects this finer structure, which is also why the ARI falls from about 0.9 at $T=48$ to about 0.65 at $T=672$.
-Soft GDMA removes this residual bias through unit-level shrinkage and its mean cost is never above that of unit-specific weights.
+\subsection{Segment recovery when the segment structure is exact}\label{sec:simexact}
 
-\emph{Joint estimation recovers segments better than clustering estimated weights.}
-With $T=48$, the ARI of GDMA is 0.90--0.94, against 0.75--0.79 for two-step $k$-means on noisy unit-level weights, and GDMA's mean cost is lower than, or equal to, that of two-step clustering in every grouped cell with $T\le168$.
-When units share one error profile, the one-standard-error rule selects a single segment in most replications with $T\le168$ ($\bar G=1.0$--$1.2$).
+In the stylised design the units of a true segment have different critical ratios, so their optimal weights differ and the segment structure is only approximate.
+The \emph{exact} design removes this: it keeps the three error profiles of the grouped design but gives every unit of segment $g$ the same critical ratio, $\tau_g\in\{0.70,0.80,0.90\}$, so that optimal weights are equal within segments and distinct across them, as in Corollary~\ref{cor:ao}.
+We let $T$ grow to 2,016 periods and report, besides the ARI, the \emph{purity} of the estimated segments (the share of units that belong to the most common true segment of their estimated segment; higher is better) and, for $G$ fixed at the true value 3, the misclassification rate after the best relabelling (lower is better).
+
+\begin{table}[t]
+\centering
+\caption{Exact design (optimal weights equal within the three true segments; 200 replications): segment recovery and out-of-sample cost relative to the oracle. ARI and purity: higher is better; misclassification (Misc.) and cost: lower is better. ``Selected $G$'': chosen by the one-standard-error rule with $G_{\max}=6$.}\label{tab:simexact}
+\footnotesize
+\setlength{\tabcolsep}{2.4pt}
+\input{tables/simulation_exact.tex}
+\end{table}
+
+Table~\ref{tab:simexact} confirms the consistency result.
+With $G$ fixed at 3, GDMA misclassifies about 1\% of the units at $T=48$ and none from $T=168$ on, and its ARI is 0.97 and then 1.00; two-step clustering misclassifies 1.6--1.8\% at $T=48$.
+With $G$ selected by the hold-out, GDMA picks three segments for $T\le168$ (ARI 0.94--1.00), but more for long windows ($\bar G=3.3$--3.4 at $T=672$ and 4.5--5.2 at $T=2{,}016$), so the ARI falls to 0.73--0.80.
+The purity stays at 1.00 throughout: the extra segments split true segments and never merge units from different ones.
+They arise because each unit's candidate commitments carry its own estimated safety margin (Section~\ref{sec:simdesign}), which makes the optimal weights of the members of a segment differ slightly; with 2,016 periods the hold-out detects these differences, and splitting a segment costs little in fit.
+The splits do not hurt the decision: from $T=168$ on, the cost of GDMA with the selected $G$ is equal to, or 0.1\% below, that of GDMA with the true $G$ (and 0.4\% above it in the smallest cell, $N=50$ and $T=48$).
+
+This explains the falling ARI of the stylised design (Table~\ref{tab:sim}).
+The ARI penalises any refinement of the true partition as much as a misallocation, but a refinement only costs a little efficiency, whereas a misallocation imposes the wrong weights on a unit.
+In the grouped cells with $T\ge168$, the purity of GDMA is 1.00, against \puritykm\ for two-step clustering, so the lower ARI of GDMA reflects finer, not wrong, segments; and its cost is below that of two-step clustering in every grouped cell (Table~\ref{tab:simdiff}).
+The selected number of segments should therefore be read as the number of decision-relevant groups at the given sample size, not as an estimate of a true number of segments, which need not exist.
+
+\subsection{Pre-sample length of the safety margins}\label{sec:simpre}
+
+The stylised design estimates each candidate's safety margin on 200 pre-sample periods, whereas the applications use the residuals of the previous 28 days.
+Because the application pools all hours, its margins rest on 672 hourly residuals, more than the baseline.
+Table~\ref{tab:simpre} in Appendix~\ref{app:sim} varies the pre-sample length over $T_{\mathrm{pre}}\in\{28,56,200,672\}$ for the grouped and continuous designs with $N=50$.
+Shorter pre-samples raise every method's cost, by up to 2.0 percentage points (soft GDMA at $T=48$ and $T_{\mathrm{pre}}=28$ against 200), because noisy margins make the candidates worse.
+They do not change the ranking: soft GDMA is the cheapest method in all 16 cells, and its advantage over unit-specific weights at $T=48$ in the grouped design hardly moves (3.8 percentage points with $T_{\mathrm{pre}}=28$, 4.4 with 200).
+Two-step clustering and hard GDMA suffer most from short pre-samples, because noisy margins blur the differences between segments.
+
+\subsection{Design calibrated to the global panel}\label{sec:simcal}
+
+The stylised design is simpler than the applications.
+The calibrated design adds the features that the applications share and the theory handles only through its dependence conditions: a common weather factor, strongly correlated candidates, non-stationary demand, scales that differ by orders of magnitude, critical ratios taken from the application, rolling margins and an unbalanced panel.
+It mimics one weekly re-estimation in the global panel.
+
+There are $N=125$ units in four latent segments (shares 0.4, 0.3, 0.2 and 0.1), $M=11$ candidates and hourly data.
+Critical ratios are resampled from the 125 calibrated ratios of the global panel, and scales are log-uniform between 50 and 90,000\,MW.
+Demand is $y_{idh}=\mu_iL_i(d)\{1+A_i\sin(2\pi(h-6)/24)+\beta_gF_{dh}+0.03x_{idh}\}$, where $L_i(d)$ is a random walk with a unit-specific trend, $F_{dh}$ a common weather factor (a daily AR(1) process plus hourly noise) with segment loadings $\beta_g\in\{0.5,1.0,1.5,0.2\}$, and $x_{idh}$ an hourly AR(1) process.
+Candidate $m$ forecasts $f=y(1-e_m)$, with relative error $e_m=a_mC_d+0.02\,\eta_{idh}+s_{gm}\nu_{midh}$: $C_d$ is a common daily forecast-error factor that loads fully on four weather-type candidates and by 0.3 on the others, $\eta$ is a unit error shared by all candidates, and $\nu$ is a skewed AR(1) innovation whose scale $s_{gm}$ makes a different candidate best in each segment.
+The median correlation between two candidates' errors within a unit is 0.57.
+For 5\% of the units, the reference candidate has a tenth of its usual error, so that their reference cost is tiny; these units test the stability of the fairness weights.
+Each candidate's margin is the $\tau_i$-quantile of its relative errors over the previous 28 days, recomputed every day, as in the application.
+The estimation window has 28 days; to mimic late entrants and gaps, 30\% of the units have only their last 21, 14 or 7 days.
+Weights are evaluated on the following week, and costs are reported relative to the oracle total.
+Besides the stylised methods, we evaluate the reference candidate alone and three fair variants of soft GDMA, with weights $\omega_i\propto1/c^0_i$ as in the application, with the floor $1/\max\{c^0_i,q_{0.1}\}$ ($q_{0.1}$ the 10th percentile of $c^0_i$), and with the power weights $\omega_i\propto(c^0_i)^{-1/2}$ (Proposition~\ref{prop:fair}).
+
+\begin{table}[t]
+\centering
+\caption{Design calibrated to the global panel (125 units, eleven correlated candidates, 200 replications). Top: total out-of-sample cost relative to the oracle total, with Monte Carlo standard errors in parentheses (lower is better). Middle: distribution over units of the cost relative to the reference candidate (lower is better), share of units with a higher cost than under the reference candidate (lower is better), total cost relative to the reference (lower is better) and the largest normalised fairness weight $\omega_i$ (mean over replications). Bottom: segment recovery (higher is better) and mean selected number of segments (four true segments).}\label{tab:simcal}
+\footnotesize
+\input{tables/simulation_calibrated.tex}
+\end{table}
+
+Table~\ref{tab:simcal} shows that the conclusions of the stylised design carry over.
+Soft GDMA costs 7.5\% more than the oracle, against 8.5\% for unit-specific weights and shrinkage, 17.3\% for pooled weights and 26.2\% for the equal-weight combination.
+Its paired saving over unit-specific weights is 0.99 percentage points (95\% confidence interval 0.88--1.10), and it is cheaper in 90\% of the replications.
+GDMA and two-step clustering are as good as soft GDMA here (paired difference $-0.03$ points, interval $-0.19$ to $0.12$): with four well-separated segments and a 28-day window, the unit-specific weights are precise enough to cluster.
+GDMA selects 4.8 segments on average with purity 0.94, again refining rather than mixing the true segments.
+
+The fair variants are slightly cheaper in total than unweighted soft GDMA (1.071 against 1.075; paired difference $-0.44$ points, interval $-0.56$ to $-0.32$), and they also lower the median and the 90th percentile of the unit-level cost ratios.
+This is the variance effect discussed after Proposition~\ref{prop:fair}: with scales spread over three orders of magnitude, the unweighted criterion is driven by a few large units.
+The units with a nearly perfect reference forecaster are the only ones worse off than under the reference (4.4--4.6\% of the units under every method, in line with their 5\% share).
+They receive the largest fairness weights, up to 25 times the mean, yet they do not destabilise the estimator: the floored and power weights cut the largest weight to 13 and 8 times the mean and give the same cost.
+Fairness weights estimated from the window are therefore safe in this design, and the floor is a cheap insurance when a few reference costs are extreme.
+
+\subsection{Computation and smoothing}\label{sec:simcomp}
+
+%RUNTIME
+
+Table~\ref{tab:smoothing} in Appendix~\ref{app:sim} compares the softplus with the Gaussian convolution smoothing \citep{GalvaoKato2016,Fernandes2021} and the quadratic smoothing of \citet{Jennings1996}, for bandwidths from 0.5\% to 10\% of the error scale, on 20 pooled segments of 30 units and 672 hours from the calibrated design.
+The exact linear program takes 11.1 seconds per fit; every smoothed fit takes about 0.02 seconds, some 500 times faster.
+With the default bandwidth (2\%), the softplus solution is within 0.004\% of the linear-programming optimum in sample and within 0.022\% out of sample, and its weights differ from the exact ones by 0.024 in $\ell_1$ distance.
+All 15 smoothing--bandwidth pairs stay within 0.07\% of the optimum in sample and 0.14\% out of sample, and only the largest softplus bandwidth (10\%) exceeds 0.05\% in either.
+The smoothing is therefore a matter of speed, not of accuracy, and the results do not depend on the choice among the three smoothings.

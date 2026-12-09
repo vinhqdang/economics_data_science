@@ -96,8 +96,9 @@ def estimators(w, G=4, S=4, gate_epochs=EPOCHS, repeats=3, gate=True):
         rng = np.random.default_rng(0)
         k = 3 * m + 8
         Z = torch.tensor(rng.standard_normal((WEEKS, n, k)), dtype=torch.float32)
-        Q = torch.tensor(np.broadcast_to(Qe[None], (WEEKS, n, T, m)).copy(), dtype=torch.float32)
-        y = torch.tensor(np.broadcast_to(ye[None], (WEEKS, n, T)).copy(), dtype=torch.float32)
+        wk = 168  # one week of hourly commitments per training sample, as in the application
+        Q = torch.tensor(np.broadcast_to(Qe[None, :, -wk:], (WEEKS, n, wk, m)).copy(), dtype=torch.float32)
+        y = torch.tensor(np.broadcast_to(ye[None, :, -wk:], (WEEKS, n, wk)).copy(), dtype=torch.float32)
         st = torch.ones(WEEKS, n)
         ut, ot = torch.tensor(u, dtype=torch.float32), torch.tensor(o, dtype=torch.float32)
         res["NeuralGate"] = timed(lambda: train_gate(Z, Q, y, st, ut, ot, gate_epochs), 1)
@@ -157,6 +158,10 @@ def main():
     write_tex(rows, info)
 
 
+LABELS = {"PerUnit": "Per-unit", "KMeans2S": "Two-step (fixed $G=4$)", "GDMA": "GDMA (fixed $G=4$)",
+          "Soft": "Soft GDMA (full selection)", "NeuralGate": "Neural gate (one training)"}
+
+
 def write_tex(rows, info):
     import pandas as pd
     df = pd.DataFrame(rows)
@@ -165,11 +170,11 @@ def write_tex(rows, info):
     lines = [r"\begin{tabular}{@{}l" + "r" * nb.shape[1] + r"@{}}", r"\toprule",
              "Method & " + " & ".join(f"$N={n}$" for n in nb.columns) + r" \\", r"\midrule"]
     for name, row in nb.iterrows():
-        lines.append(name + " & " + " & ".join("--" if pd.isna(v) else f"{v:.2f}" for v in row.values) + r" \\")
+        lines.append(LABELS.get(name, name) + " & " + " & ".join("--" if pd.isna(v) else f"{v:.2f}" for v in row.values) + r" \\")
     lines += [r"\bottomrule", r"\end{tabular}", "", r"\medskip", "",
-              r"\begin{tabular}{@{}llr@{}}", r"\toprule", r"Scaling & Setting & Seconds \\", r"\midrule"]
+              r"\begin{tabular}{@{}llr@{}}", r"\toprule", r"GDMA ($N=125$) & Setting & Seconds \\", r"\midrule"]
     for block, label, col in [("M", "candidates $M$", "M"), ("G", "groups $G$", "G"), ("S", "starts $S$", "S")]:
-        sub = df[df.block == block].sort_values(col)
+        sub = df[(df.block == block) & (df.method == "GDMA")].sort_values(col)
         for _, r in sub.iterrows():
             lines.append(f"{label if r[col] == sub[col].iloc[0] else ''} & ${int(r[col])}$ & {r.seconds:.2f} " + r"\\")
     lines += [r"\bottomrule", r"\end{tabular}"]

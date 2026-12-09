@@ -1,0 +1,255 @@
+\documentclass[11pt]{article}
+\usepackage[margin=2.5cm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,bm,xcolor,enumitem}
+\usepackage{xr-hyper}
+\usepackage[colorlinks=true,linkcolor=blue!50!black,citecolor=blue!50!black]{hyperref}
+\externaldocument[M-]{gdma_storage_siting_manuscript}
+\newcommand{\Sec}[1]{Section~\ref{M-#1}}
+\newcommand{\App}[1]{Appendix~\ref{M-#1}}
+\newcommand{\Tab}[1]{Table~\ref{M-#1}}
+\newcommand{\Fig}[1]{Figure~\ref{M-#1}}
+\newcommand{\Eq}[1]{(\ref{M-#1})}
+\newcommand{\Prop}[1]{Proposition~\ref{M-#1}}
+\newcommand{\Thm}[1]{Theorem~\ref{M-#1}}
+\newcommand{\As}[1]{Assumption~\ref{M-#1}}
+\newenvironment{comment}{\par\medskip\noindent\begin{minipage}{\linewidth}\itshape}{\end{minipage}\par\smallskip}
+\newcommand{\resp}{\par\noindent\textbf{Response.} }
+\setlength{\parskip}{4pt}
+\setlength{\parindent}{0pt}
+\title{Response to the reviewers\\[4pt]\large Manuscript JMSENG-D-26-00435: ``From Forecasts to Batteries: Grouped Decision-Focused Model Averaging for Capacity Commitment and Storage Siting on Five Continents''}
+\date{}
+\begin{document}
+\maketitle
+
+We thank both reviewers for their careful reading and constructive comments.
+They led us to strengthen the theory, to replace the literature lists with a structured comparison, and to rebuild the Monte Carlo study.
+The main changes are:
+\begin{itemize}[nosep]
+\item \textbf{Monte Carlo study rebuilt} (\Sec{sec:sim}): 200 replications per cell with Monte Carlo standard errors and paired 95\% confidence intervals; every benchmark uses the same hold-out and one-standard-error rule as GDMA; a design in which the conditions of \Thm{thm:recovery} hold exactly; a pre-sample sensitivity analysis; and a design calibrated to the global panel (common weather factor, eleven correlated candidates, non-stationary demand, empirical critical ratios, unbalanced panel).
+\item \textbf{Computation} (\Sec{sec:simcomp}): wall-clock times on a stated machine, scaling with $N$, $M$, $G$ and $S$, comparisons with all benchmarks and the neural gate, and a comparison of three smoothings and five bandwidths with the exact linear program.
+\item \textbf{Theory} (\Sec{sec:theory}, \App{app:proofs}): primitive conditions for the concentration assumption (\Prop{prop:primitive}), its extension to cross-sectional dependence, segment recovery with a growing number of segments and candidates (\Prop{prop:growing}), and data-dependent fairness weights (\Prop{prop:fair}).
+\item \textbf{Literature} (\Sec{sec:intro}, \Sec{sec:lit}): a synthesis organised around three questions and a structured comparison (\Tab{tab:gap}).
+\item \textbf{Implementation details} (\App{app:tuning}, \Tab{tab:tuning}): every tuning parameter, solver and tolerance.
+\item \textbf{Code}: the public repository now contains the code of every simulation, the runtime measurements and the smoothing comparison.
+\end{itemize}
+Section, table and equation numbers below refer to the revised manuscript.
+
+%======================================================================
+\section*{Reviewer 1}
+
+\begin{comment}
+1. Comparing to other smoothing approximation (e.g., Jennings et al. (1996); Galvao and Kato (2016)) for the quantile loss, is there any benefit to use the softplus version?
+\end{comment}
+\resp
+Thank you; the revision compares the three smoothings in theory and numerically.
+\Sec{sec:method} now states the properties of each: the softplus $\rho^\varepsilon_\tau(r)=\tau r+\varepsilon\log(1+e^{-r/\varepsilon})$ is convex, infinitely differentiable and within $\varepsilon\log2$ of the check function; the Gaussian convolution smoothing of Galvao and Kato (2016) and Fernandes, Guerre and Horta (2021) is within $0.40h$; and the local quadratic smoothing of Jennings, Wong and Teo (1996) is within $\varepsilon/4$ but has only one continuous derivative.
+Convolution smoothing is the natural choice when inference on the smoothed estimator is the goal (He et al., 2023), and we say so.
+We need only a fast and accurate optimiser of a convex criterion over the simplex, for which all three are suitable.
+
+The new comparison (\Sec{sec:simcomp}, \Tab{tab:smoothing}) fits 20 pooled segments of the calibrated design with each smoothing and five bandwidths and compares the solutions with the exact linear program.
+Every smoothed fit is about 500 times faster than the linear program (0.02 against 11.1 seconds), and all 15 combinations are within 0.07\% of the exact optimum in sample and 0.14\% out of sample.
+The answer to the question is therefore that the softplus has no accuracy advantage over the alternatives, and none is needed: the choice of smoothing does not affect the results.
+The softplus is a convenient default because its derivative is the logistic function, which is cheap and smooth everywhere.
+
+\begin{comment}
+2. Clarify why choosing the bandwidth $\varepsilon$ as ``equal to 2\% of the unit's typical decision error, by sequential quadratic programming''.
+\end{comment}
+\resp
+The sentence was badly worded: the bandwidth rule and the solver are two separate things.
+\Sec{sec:method} now explains each.
+The bandwidth is $2\%$ of the unit's mean absolute error of the equal-weight combination in the window; scaling by this error makes the problem scale-free across units that differ in size by three orders of magnitude, and the factor $0.02$ bounds the approximation error at $0.02\log2\approx1.4\%$ of that error.
+The smoothed criterion is then minimised over the simplex by sequential quadratic programming (SLSQP, tolerance $10^{-10}$, at most 200 iterations).
+\Tab{tab:smoothing} shows that the choice is not critical: bandwidths from 0.5\% to 5\% give solutions within 0.05\% of the exact optimum out of sample, for all three smoothings.
+
+\begin{comment}
+3. Is there any reason to conclude ``When units within a segment are similar but not identical, a unit may benefit from a rule that sits between its own estimated weights and those of its segment''?
+\end{comment}
+\resp
+Yes; \Sec{sec:soft} now gives the argument, a bias--variance trade-off as in James--Stein and empirical Bayes shrinkage.
+Near its optimum a unit's risk is approximately quadratic.
+Its own estimate is unbiased but noisy, with excess risk $v_i\approx\operatorname{tr}(\bm H_i\bm\Sigma_i)/T_e$; the segment's estimate pools many units, so its noise is small, but it is biased, with excess risk $b_i^2$.
+The combination with weight $\kappa$ on the segment has excess risk approximately $(1-\kappa)^2v_i+\kappa^2b_i^2$, minimised at $\kappa^*_i=v_i/(v_i+b_i^2)$, where it equals $v_ib_i^2/(v_i+b_i^2)<\min(v_i,b_i^2)$.
+Shrinking helps when the unit's own estimate is noisy relative to its distance from the segment.
+The simulations confirm the argument: soft GDMA is the cheapest method in every cell of the stylised design, including the continuous design in which segments are misspecified (\Tab{tab:sim}), and in the calibrated design (\Tab{tab:simcal}).
+
+\begin{comment}
+4. In Section 3.6, clarify the mathematical representation of the annual value of battery power ``$V_i(P)$''.
+\end{comment}
+\resp
+\Sec{sec:siting} now defines $V_i(P)$ in equation \Eq{eq:value}.
+A battery of power $P$ (MW) and energy $\bar hP$ (MWh) in unit $i$ discharges to cover the hourly shortfalls $s_{it}=(y_{it}-q_{it})^+$ left by the commitment rule and recharges from committed but unused capacity $x_{it}=(q_{it}-y_{it})^+$.
+With state of charge $e_{it}$ and round-trip efficiency $\eta$, the dispatch is the explicit recursion
+$d_{it}=\min\{P,s_{it},e_{it}\}$, $c_{it}=\min\{P,x_{it},(\bar hP-e_{it}+d_{it})/\eta\}$, $e_{i,t+1}=e_{it}-d_{it}+\eta c_{it}$, starting half full, $e_{i1}=\bar hP/2$.
+Every MWh discharged avoids the underage cost $u_i$, so the annual value is
+\[V_i(P)=\frac{u_i}{Y_i}\sum_{t\in\mathcal T_i}d_{it}(P),\]
+the shortfall cost avoided over the evaluation period $\mathcal T_i$, divided by its length in years $Y_i=|\mathcal T_i|/8760$.
+The text also states the properties used by the siting problem: $V_i(0)=0$, $V_i$ is non-decreasing and typically concave (where the estimated curve is not concave on the grid we use a concave lower bound), so a greedy allocation is optimal.
+
+\begin{comment}
+5. As the authors say, assumption 2 is a high-level condition. It seems as a theoretical result that could be obtained by some commonly statistical conditions. In their model can they give a derivation?
+\end{comment}
+\resp
+We agree and now derive it.
+\Prop{prop:primitive} shows that \As{as:concentration} holds when each unit's process is strictly stationary and $\beta$-mixing, losses are bounded, and units are independent.
+The proof (\App{app:proofs}) uses Berbee's coupling: the series are split into blocks of length $\ell$, alternate blocks are replaced by independent copies at a cost of $NT\beta(\ell)/\ell$ in probability, and Hoeffding's inequality applies to the independent block sums.
+The effective sample length is $T_e=T/(2\ell)$, and \Thm{thm:oracle} then holds with probability at least $1-\delta-NT\beta(\ell)/\ell$; for geometric mixing, $\ell\asymp\log(NT)$ gives $T_e\asymp T/\log(NT)$, so the price of serial dependence is a logarithmic factor in the sample length.
+
+\begin{comment}
+6. Please clarify why the bound in assumption 2 is still ``$2\exp(-cNT_ex^2/L^2)$'' when replacing $N$ by an effective cross-sectional size.
+\end{comment}
+\resp
+Thank you; the earlier sentence was too loose.
+The revision states the condition and gives the argument (paragraph after \Prop{prop:primitive}).
+If units fall into clusters of sizes $n_1,\dots,n_K$ that are independent of each other but arbitrarily dependent within, the sum of the units' losses is a sum of $K$ independent cluster sums, each bounded by $n_kL$.
+Hoeffding's inequality then gives the bound $2\exp(-c N_eT_ex^2/L^2)$ with effective size $N_e=N^2/\sum_kn_k^2$; the bound keeps its form because only the ranges of the independent summands change.
+In \Thm{thm:oracle} the denominator $NT_e$ becomes $N_eT_e$ while the number of memberships is still $G^N$, so the cost of learning memberships per unit rises by the factor $N/N_e$, which is at most the largest cluster size.
+$N_e=N$ for independent units and $N_e=1$ when all units form one cluster; when units are instead independent conditionally on a common process, such as the realised weather, the results hold conditionally on that process.
+The calibrated simulation (\Sec{sec:simcal}), which has a common weather factor, shows that the method works in that case.
+
+\begin{comment}
+7. Does Theorem 2 holds if $G$ and $M$ are divergent?
+\end{comment}
+\resp
+Yes, under conditions that we now state in \Prop{prop:growing} (\Sec{sec:theory}, proof in \App{app:proofs}).
+Let $r_{NT}=\{(GM\log(3NT_e)+N\log G)/(NT_e)\}^{1/2}$ be the rate of \Thm{thm:oracle}, $\Delta=\lambda d^2/8$ and $\eta_*=\min\{d/3,\lambda d^2/(8\bar aB\sqrt M)\}$, where $\lambda$ is the curvature, $d$ the separation between segments and $\pi$ the smallest segment share, all of which may depend on $(N,T)$.
+If (a) $r_{NT}=o(\lambda\eta_*^2\pi)$ and (b) $\{\log N+M\log(24\bar aB/\Delta)\}/(T_e\Delta^2)\to0$, segments are recovered with probability tending to one and the oracle equivalence holds.
+With $\lambda$ and $d$ fixed and balanced segments, (a) reads $GMr_{NT}\to0$ and (b) reads $(\log N+M)/T_e\to0$: $G$ and $M$ may grow, but the rates deteriorate polynomially in $G$ and linearly in $M$.
+In practice they deteriorate faster, because more candidates are more collinear (smaller $\lambda$) and many well-separated segments do not fit in the simplex (smaller $d$); this is why $G$ is chosen from a small range ($G_{\max}=6$).
+The simulations show that the hold-out rule chooses a moderate $G$ in practice (\Tab{tab:sim}, \Tab{tab:simexact}).
+
+\begin{comment}
+8. In Section 3.7, authors propose a ``fair soft GDMA'' process and assume $0<\underline\omega\le\omega_i\le\bar\omega<\infty$. Can they provide a justification for extending Theorem 1 to the data-dependent fairness weights? Moreover, the result may be unstable when $c^0_i$ values extreme small. Is there any suggestion to reconciling fairness with robustness?
+\end{comment}
+\resp
+\Prop{prop:fair} extends \Thm{thm:oracle} to weights estimated from the window, $\widehat\omega_i\propto1/\widehat c^0_i$.
+If each unit's reference cost relative to its scale is bounded below by $\ell_{\min}$, and the estimated reference costs concentrate uniformly at rate $\zeta$ (of order $\{\log N/T_e\}^{1/2}$ under the conditions of \Prop{prop:primitive}), the oracle inequality holds with an extra term $4\zeta/\ell_{\min}^2$, which vanishes when $\log N/T_e\to0$.
+The proposition also locates the instability the reviewer points to.
+A small system is not a problem, because its costs and reference cost scale together; the problem is a unit whose reference forecaster is nearly perfect relative to its scale (small $\ell_i$), which receives a large and noisy weight.
+We propose three remedies: a floor on the reference cost, $\widehat\omega_i=1/\max\{\widehat c^0_i,\underline\ell s_i\}$, which replaces $\ell_{\min}$ by $\underline\ell$ in the bound; power weights $\widehat\omega_i\propto(\widehat c^0_i)^{-\alpha}$, $\alpha\in[0,1]$, which interpolate between total cost and ``one area, one vote''; and a longer window for $\widehat c^0_i$ than for the weights.
+The calibrated simulation (\Sec{sec:simcal}, \Tab{tab:simcal}) includes 5\% of units with a nearly perfect reference forecaster.
+They receive weights up to 25 times the mean under the plain fair criterion, yet the estimator is stable: the floor and the square-root weights cut the largest weight to 13 and 8 times the mean and give the same total cost (difference 0.01 percentage points).
+
+\begin{comment}
+9. Please give a clear explanation for ``When segments are only approximate, the fair criterion trades some total cost for a more even distribution of the gains''.
+\end{comment}
+\resp
+\Sec{sec:theory} now explains this after \Prop{prop:fair}.
+When segments are exact, every unit's optimum is attainable within its segment, so the weighted and unweighted criteria have the same minimiser whatever the weights, and fairness costs nothing asymptotically.
+When segments are approximate, the members of a segment have different optimal weights, and the segment's weights are a compromise between them.
+The unweighted criterion weights each member by its absolute cost, so the compromise is pulled towards the largest systems; the fair criterion weights each by its relative cost, so every member pulls equally.
+In sample, the fair compromise therefore raises the total cost, which the unweighted criterion minimises, and evens out the relative gains.
+We also note a qualification found by the new calibrated simulation: out of sample the ranking can reverse when unit sizes differ by orders of magnitude, because the unweighted criterion is then dominated by a few large units and estimates the compromise with more noise.
+In that design the fair variants are 0.44 percentage points cheaper in total than unweighted soft GDMA (95\% confidence interval 0.32--0.56).
+
+\begin{comment}
+10. How about the computational efficiency of the proposed method?
+\end{comment}
+\resp
+\Sec{sec:method} now gives the complexity: one iteration of Algorithm~\ref{M-alg:gdma} costs $O(NTMG)$ operations plus $G$ smoothed convex fits, so a fit grows linearly in $N$, $T$, $G$ and the number of starts $S$.
+The new \Sec{sec:simcomp} and \Tab{tab:runtime} report single-thread wall-clock times on a stated machine, for $N$ from 25 to 500, $M$ from 5 to 15, $G$ from 1 to 6 and $S$ from 1 to 16, for every method including the neural gate.
+%RUNTIME-R1
+
+\begin{comment}
+11. In Table 2, the ARI of ``GDMA'' performs a more pronounced decline than that of ``2-step'' as $N$, $T$ increase. Can authors provide further evidence for their explanation and supplement a numerical study under assumptions of Theorem 2 to assess segment recovery?
+\end{comment}
+\resp
+We added the requested study (\Sec{sec:simexact}, \Tab{tab:simexact}) and two new measures, purity (the share of units that belong to the most common true segment of their estimated segment) and, for $G$ fixed at the true value, the misclassification rate.
+In the \emph{exact} design every unit of a segment has the same critical ratio, so optimal weights are equal within segments and distinct across them, as \Thm{thm:recovery} assumes; $T$ runs up to 2,016.
+\begin{itemize}[nosep]
+\item With $G=3$, GDMA misclassifies about 1\% of the units at $T=48$ and none from $T=168$ on (ARI 0.97 and then 1.00), as the theorem predicts; two-step clustering misclassifies 1.6--1.8\% at $T=48$.
+\item With $G$ chosen by the hold-out, GDMA selects three segments up to $T=168$, but more for very long windows, and its ARI falls to 0.73--0.80 at $T=2{,}016$. The purity remains 1.00 in every cell: the extra segments split true segments and never mix them.
+\end{itemize}
+This is the evidence for our explanation.
+Each candidate's safety margin is estimated unit by unit, so even in the exact design the optimal weights of the members of a segment differ slightly; with very long windows the hold-out detects these differences.
+The ARI penalises such a refinement as heavily as a misallocation, but a refinement is harmless for the decision: GDMA with the selected $G$ is as cheap as, or 0.1\% cheaper than, GDMA with the true $G$ from $T=168$ on.
+The same holds in the stylised design of \Tab{tab:sim}, where units of a segment also differ in critical ratio: the purity of GDMA is \puritygdma, and its cost is below that of two-step clustering in every grouped cell (\Tab{tab:simdiff}).
+GDMA refines more than two-step clustering because it evaluates candidate splits by their effect on the decision cost, which with long windows is estimated precisely, whereas $k$-means on estimated weights cannot see differences smaller than the noise in those weights.
+We now say in \Sec{sec:simexact} that the selected $G$ should be read as the number of decision-relevant groups at the given sample size.
+
+\begin{comment}
+12. It seems to be insufficient to determine whether small performance differences are stable across a small number of replications.
+\end{comment}
+\resp
+We agree.
+Every cell now has 200 replications, \Tab{tab:sim} states the largest Monte Carlo standard error (\mcsemax), and the new \Tab{tab:simdiff} reports paired differences between methods with 95\% confidence intervals and the share of replications in which soft GDMA beats unit-specific weights.
+Because all methods are evaluated on the same replications, paired intervals are much narrower than the standard errors of the means.
+%DIFF-R1
+The calibrated design (\Tab{tab:simcal}) reports Monte Carlo standard errors and paired intervals in the same way.
+
+%======================================================================
+\section*{Reviewer 2}
+
+\begin{comment}
+1. The literature review is a citation list rather than a synthesis. Please replace the lists in the Introduction's second paragraph and Section 2's model-averaging paragraph with a structured comparison.
+\end{comment}
+\resp
+Thank you; both passages are rewritten.
+The second paragraph of the Introduction now synthesises the literature by how much existing combination methods let units share---separate weights per series, one pooled rule, or shrinkage towards a common target or a feature map---and what each choice costs, which motivates segments of units learned from the data.
+\Sec{sec:lit} organises the model-averaging literature around three questions---what chooses the weights, how heterogeneity across series is handled, and what is guaranteed---and \Tab{tab:gap} gives a structured comparison of GDMA with per-series and quantile model averaging, pooled combinations, shrinkage of weights, feature-based and neural weights, data pooling, the data-driven newsvendor and latent-group panel models.
+The table shows the gap: no existing method chooses combination weights by an asymmetric decision cost while learning latent segments of units from data, with guarantees.
+
+\begin{comment}
+2. The paper claims computational tractability but reports no runtimes. Please report wall-clock time on a specified machine, scaling with $N$, $M$, $G$ and $S$, and comparisons with per-unit, pooled, two-step and the neural gate.
+\end{comment}
+\resp
+\Sec{sec:simcomp} and \Tab{tab:runtime} now report single-thread wall-clock times (machine and software versions in the table note) on windows of the calibrated design: scaling in $N\in\{25,50,125,250,500\}$, $M\in\{5,7,11,15\}$, $G\in\{1,\dots,6\}$ and $S\in\{1,2,4,8,16\}$, for unit-specific, pooled, two-step, GDMA, the full soft-GDMA selection, and the neural gate.
+%RUNTIME-R2
+\Sec{sec:method} also gives the complexity, which is linear in $N$, $T$, $G$ and $S$.
+
+\begin{comment}
+3. The simulation does not state how the two-step clustering benchmark chooses its number of clusters. Please use the same hold-out rule as in Section 6.4, or state the choice; since two-step is marginally cheapest in several windows, also explain why joint estimation is needed.
+\end{comment}
+\resp
+All benchmarks now use the same rule as GDMA (\Sec{sec:sim}): two-step clustering chooses its number of clusters by the one-standard-error rule on the same validation days, and shrinkage chooses its intensity on the same days.
+This holds in all simulations and, as before, in the applications (\Sec{sec:app}).
+
+On why joint estimation is needed: two-step clustering clusters estimated unit-specific weights, so it works well when these are precise and less well when they are noisy.
+GDMA forms segments by their effect on the decision cost and so does not need precise unit-level weights.
+The new simulations show the difference.
+%TWOSTEP-R2
+With 28 days of hourly data, as in the U.S.\ application, the unit-specific weights are precise and the two methods find similar segments, which is why they are statistically indistinguishable there (both are in the model confidence set of \Tab{tab:main}).
+Soft GDMA adds unit-level shrinkage, which two-step clustering lacks, and is the most reliable of the three across designs.
+We added this explanation to \Sec{sec:app}.
+
+\begin{comment}
+4. Table 2 reports 50-replication means without uncertainty. Please increase key settings to 200--500 replications and report MCSEs or confidence intervals.
+\end{comment}
+\resp
+Done for all settings, not only key ones: every cell of every experiment has 200 replications.
+\Tab{tab:sim} reports the largest Monte Carlo standard error, \Tab{tab:simdiff} reports paired differences with 95\% confidence intervals, and \Tab{tab:simcal} reports standard errors for each method.
+See also our response to Reviewer~1, comment~12.
+
+\begin{comment}
+5. Key simulation settings are missing: $G_{\max}$ for the global panel and simulation, the number of starts $S$, the solver and tolerance, the $\lambda$ grid and the softplus bandwidth $\varepsilon$.
+\end{comment}
+\resp
+The new \App{app:tuning} (\Tab{tab:tuning}) lists all settings, which are the same in the applications and simulations unless stated: $G_{\max}=6$ everywhere; $S=4$ starts in the applications (plus a warm start from the previous week) and 6 in the simulations, seeded by $k$-means++ in regret space; SLSQP with tolerance $10^{-10}$ and at most 200 iterations; the bandwidth $\varepsilon=0.02$ times the mean absolute error of the equal-weight combination; the shrinkage grid $\kappa\in\{0,0.25,0.5,0.75,1\}$; the fairness floors $\lambda\in\{0,0.5,1\}$ of the siting problem; and the settings of the neural gate and the batteries.
+The main text points to the table.
+
+\begin{comment}
+6. The simulation's margin pre-sample of 200 periods is much longer than the application's 28-day window. Please align it to 28 or 56 periods, or report sensitivity.
+\end{comment}
+\resp
+We report the sensitivity (\Sec{sec:simpre}, \Tab{tab:simpre}), with pre-samples of 28, 56, 200 and 672 periods.
+We note that the application's margins use 28 days of \emph{hourly} residuals pooled over the day, that is 672 observations, so the baseline of 200 periods is shorter, not longer, than the application; the 672-period case matches it.
+Shorter pre-samples raise every method's cost (soft GDMA's by up to 2.0 percentage points) but do not change the ranking: soft GDMA is the cheapest method in all 16 cells, and its advantage over unit-specific weights hardly moves.
+The calibrated design (\Sec{sec:simcal}) uses rolling 28-day margins recomputed daily, exactly as in the application.
+
+\begin{comment}
+7. The simulation uses independent, stationary units with $M=5$, unlike the application's common weather shocks, non-stationarity, 7--11 collinear candidates and unbalanced panel. Please add at least one application-calibrated design with a common factor, correlated candidates, $M=7$--11, and the empirical distributions of $\pi_i$ and window lengths.
+\end{comment}
+\resp
+We added this design (\Sec{sec:simcal}).
+It mimics one weekly re-estimation of the global panel: 125 units in four latent segments; $M=11$ candidates whose errors share a common daily weather-forecast error and a unit error, with median pairwise correlation 0.57 within a unit; a common weather factor in demand with segment-specific loadings; non-stationary levels (random walk with unit-specific trends); scales spread over three orders of magnitude; critical ratios resampled from the 125 calibrated ratios of the application; margins from rolling 28-day quantiles; and an unbalanced panel in which 30\% of the units have only 21, 14 or 7 of the 28 days.
+The results (\Tab{tab:simcal}) confirm those of the stylised design: soft GDMA costs 7.5\% more than the oracle, against 8.5\% for unit-specific weights and shrinkage and 17.3\% for pooled weights, and beats unit-specific weights in 90\% of the replications.
+The design also tests the fairness weights (Reviewer~1, comment~8).
+
+\begin{comment}
+8. The data availability statement covers the empirical pipeline but not the simulation. Please add the simulation code to the GitHub.
+\end{comment}
+\resp
+The repository now contains the code of all Monte Carlo experiments (stylised, exact, pre-sample and calibrated designs), the runtime measurements, the smoothing comparison and the scripts that write every simulation table, with the raw replication results.
+The data availability statement says so; the link is on the title page, withheld from the manuscript for anonymous review.
+
+\end{document}
